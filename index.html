@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Formosa en Eras</title>
+<meta name="claude:search" content="Juego educativo de estrategia en tiempo real del NEA con un mapa de Formosa para elegir pueblo: El Colorado ya se juega, y Formosa capital, Clorinda, Pirané, Laguna Blanca, Las Lomitas, Ingeniero Juárez, Mosconi y los pueblos Qom, Wichí y Pilagá esperan sus datos. En El Colorado, en un mapa isométrico pintado con el río Bermejo al sur. Guiás pobladores que talan el monte, cosechan algodón y construyen La Fonda, la Subcomisaría, el Puente Libertad y más, de 1904 a 2026, con datos históricos y preguntas en cada misión. Estilo Age of Empires, local del NEA.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1c0e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(fonts/cinzel-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2");font-display:swap}
+</style>
+<style>
+:root{color-scheme:dark;--hud:rgba(30,20,10,.88);--gold:#e9b95c;--ink:#f3e6c4;--dim:#b9a57c;--red:#c8452c;--green:#7fa04a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1d2614;color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.disp{font-family:Cinzel,Georgia,serif;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--hud);border:1px solid var(--gold);border-radius:8px;flex-wrap:wrap}
+#year{font-size:24px;line-height:1;color:var(--ink)}
+#year small{font:800 12px "Alegreya Sans";color:var(--gold);margin-right:6px}
+.res{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.r{display:flex;align-items:center;gap:4px;font-weight:800;font-size:15px}
+.r svg{width:18px;height:18px}
+#mini{position:fixed;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 58px);width:118px;height:118px;border:1px solid var(--gold);border-radius:6px;background:#111;touch-action:none}
+#compass{position:fixed;right:132px;top:calc(max(8px,env(safe-area-inset-top)) + 60px);width:34px;height:34px}
+#toast{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);background:var(--hud);border:1px solid var(--gold);border-radius:8px;padding:6px 12px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;max-width:70vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<canvas id="cv"></canvas>
+<div id="top">
+  <div id="year" class="disp"><small>AÑO</small><span id="yr">1904</span></div>
+  <div class="res">
+    <div class="r" title="Madera"><svg viewBox="0 0 20 20"><rect x="2" y="7" width="16" height="7" rx="3.5" fill="#8a5a32"/><circle cx="16" cy="10.5" r="3.5" fill="#d2a46a"/><circle cx="16" cy="10.5" r="1.4" fill="#8a5a32"/></svg><span id="rw">0</span></div>
+    <div class="r" title="Comida"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="4.5" ry="8" fill="#e9c24a"/><path d="M10 18c-5-2-7-7-6-11 2 3 4 6 6 11zm0 0c5-2 7-7 6-11-2 3-4 6-6 11z" fill="#6f9a3a"/></svg><span id="rf">0</span></div>
+    <div class="r" title="Algodón"><svg viewBox="0 0 20 20"><circle cx="7" cy="9" r="4" fill="#f6f3ea"/><circle cx="13" cy="9" r="4" fill="#f6f3ea"/><circle cx="10" cy="6" r="4" fill="#fff"/><path d="M5 13l5 5 5-5z" fill="#6b8a3a"/></svg><span id="rc">0</span></div>
+    <div class="r" title="Saber"><svg viewBox="0 0 20 20"><path d="M2 5l8-3 8 3-8 3z" fill="#e9b95c"/><path d="M5 7v5c3 2 7 2 10 0V7l-5 2z" fill="#c9952e"/></svg><span id="rs">0</span></div>
+    <div class="r" title="Pobladores"><svg viewBox="0 0 20 20"><circle cx="10" cy="5" r="3" fill="#d8b089"/><path d="M4 18c0-5 3-8 6-8s6 3 6 8z" fill="#cfc4a8"/></svg><span id="rp">0/0</span></div>
+  </div>
+</div>
+<canvas id="mini" width="236" height="236"></canvas>
+<svg id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(30,20,10,.88)" stroke="#e9b95c"/><path d="M20 5l5 15h-10z" fill="#c8452c"/><path d="M20 35l5-15h-10z" fill="#e9e0cb"/><text x="20" y="17" font-size="0" fill="#fff">N</text></svg>
+<div id="toast"></div>
+
+<style>
+#panel{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#mission{background:var(--hud);border:1px solid var(--gold);border-radius:10px;padding:8px 10px;max-height:38vh;overflow:auto}
+#mission h2{margin:0;font-size:18px;line-height:1.1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#mission h2 button{background:none;border:0;color:var(--gold);font-size:14px;min-height:32px}
+#mission .sub{color:var(--gold);font-weight:800;font-size:13px;margin:2px 0 4px}
+#mission ul{list-style:none;margin:4px 0;padding:0;font-size:15px}
+#mission li{padding:2px 0}
+#mission li.ok{color:#9fc46a}
+#mission li.ok::before{content:"✔ "}#mission li:not(.ok)::before{content:"○ "}
+.blds{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bb{background:#3a2a16;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;min-height:44px;font-weight:800;font-size:14px;text-align:left}
+.bb small{display:block;font-weight:500;color:var(--dim)}
+.bb[disabled]{opacity:.45}
+#mission.min ul,#mission.min .blds,#mission.min .sub{display:none}
+#acts{display:flex;gap:6px;overflow-x:auto}
+#acts button{flex:1 0 auto;background:var(--hud);border:1px solid var(--gold);border-radius:10px;min-height:48px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+#acts button.on{background:var(--gold);color:#2a1a08}
+</style>
+<div id="panel">
+  <div id="mission"></div>
+  <div id="acts">
+    <button id="bAll">Todos</button>
+    <button id="bChop">Talar</button>
+    <button id="bFarm">Cosechar</button>
+    <button id="bHouse">Casa</button>
+    <button id="bTrain">+ Poblador</button>
+    <button id="bMapa">Mapa</button>
+  </div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,8,4,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.on{display:flex}
+.card{background:#2a1c0e;border:2px solid var(--gold);border-radius:14px;max-width:460px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.card h1{margin:0 0 4px;font-size:30px;line-height:1.05;color:var(--ink)}
+.card h3{margin:0 0 10px;color:var(--gold);font-size:15px}
+.card p{margin:8px 0;font-size:16px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button,.go{background:#3a2a16;border:1px solid var(--gold);border-radius:10px;min-height:48px;padding:8px 12px;font-weight:800;font-size:16px;text-align:left}
+.go{background:var(--gold);color:#2a1a08;text-align:center;width:100%;margin-top:12px}
+.opts button.right{background:#3e5a22;border-color:#9fc46a}
+.opts button.wrong{background:#5a2216;border-color:var(--red)}
+.brand{color:var(--dim);font-size:13px;margin-top:12px}
+</style>
+<style>
+#intro{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#140d06;overflow:auto}
+#intro.on{display:flex}
+#stage{position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;perspective:900px;overflow:hidden;flex:none;background:#140d06}
+#stage .pano{position:absolute;inset:-7%;transform-origin:50% 40%;transform-style:preserve-3d;will-change:transform}
+#introVid,#introImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#introImg{opacity:0;transition:opacity .4s}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:600px){#stage{aspect-ratio:16/10}#stage .pano{inset:-3%}}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,13,6,0) 70%,#140d06);pointer-events:none}
+.vbtn{position:absolute;bottom:10px;background:rgba(30,20,10,.8);border:1px solid var(--gold);border-radius:20px;padding:6px 12px;font-weight:800;font-size:14px;min-height:36px;z-index:2}
+#bSound{left:10px}#bSkip{right:10px}
+.menuwrap{width:100%;max-width:560px;margin:0 auto;padding:4px 16px max(16px,env(safe-area-inset-bottom))}
+.menuwrap .tag{color:var(--gold);font-weight:800;font-size:14px;text-align:center;margin:4px 0 0}
+.menu{display:grid;gap:10px;margin-top:12px}
+.menu button{min-height:58px;border-radius:12px;border:1px solid var(--gold);font-weight:800;font-size:18px;text-align:left;padding:8px 16px;background:#2a1c0e;transform:translateY(12px);opacity:0;animation:up .6s forwards}
+.menu button:nth-child(2){animation-delay:.08s}.menu button:nth-child(3){animation-delay:.16s}.menu button:nth-child(4){animation-delay:.24s}
+@keyframes up{to{transform:none;opacity:1}}
+.menu button small{display:block;font-weight:500;font-size:14px;color:var(--dim)}
+.menu button.main{background:var(--gold);color:#2a1a08}.menu button.main small{color:#5a3e14}
+.help{font-size:14px;color:var(--dim);margin-top:12px;text-align:center}
+</style>
+<div id="intro" class="on">
+  <div id="stage"><div class="pano" id="pano"><video id="introVid" src="intro.mp4" poster="poster.jpg" muted playsinline preload="auto"></video><img id="introImg" src="portada.jpg" alt="Formosa en Eras: del pueblo a la ciudad"></div><canvas id="dust"></canvas>
+    <button class="vbtn" id="bSound">Activar sonido</button><button class="vbtn" id="bSkip">Saltar</button></div>
+  <div class="menuwrap">
+    <p class="tag">DIA · Didáctica con IA · Aprendé jugando</p>
+    <div class="menu">
+      <button class="main" id="bStart">Modo historia<small>Elegí un pueblo en el mapa y construilo época por época</small></button>
+      <button id="bCont" style="display:none">Continuar partida<small>Seguí la última partida guardada</small></button>
+      <button id="bMulti">Modo multijugador<small>Próximamente</small></button>
+      <button id="bOffline">Jugar sin internet<small>Instalá el juego en tu celular o compu</small></button>
+    </div>
+    <p class="help">Tocá un poblador (o «Todos») y después un árbol, un corral o una obra. Arrastrá para mover el mapa y pellizcá para acercar.</p>
+  </div>
+</div>
+<div class="modal" id="offline"><div class="card">
+  <h3>Jugar sin internet</h3>
+  <h1 class="disp">Instalá Formosa en Eras</h1>
+  <p id="offTxt">Una vez instalado, el juego se abre desde su ícono y funciona sin conexión.</p>
+  <ul style="padding-left:18px;margin:6px 0">
+    <li><b>Android (Chrome):</b> menú ⋮ › «Instalar aplicación» o «Agregar a la pantalla principal».</li>
+    <li><b>iPhone o iPad (Safari):</b> botón Compartir › «Agregar a inicio».</li>
+    <li><b>Computadora (Chrome o Edge):</b> ícono de instalar en la barra de direcciones.</li>
+  </ul>
+  <button class="go" id="bInstall" style="display:none">Instalar ahora</button>
+  <button class="go" id="bOffOk" style="background:#3a2a16;color:var(--ink)">Volver al menú</button>
+</div></div>
+<div class="modal" id="multi"><div class="card">
+  <h3>Modo multijugador · Próximamente</h3>
+  <h1 class="disp">Pueblos en red</h1>
+  <p>Cada jugador elige un pueblo de Formosa y lo hace crecer en su época. Comparten el mapa de la provincia y compiten en saber, construcciones y preguntas de historia.</p>
+  <ul style="padding-left:18px;margin:6px 0">
+    <li>Sala con código para la clase, de 2 a 4 jugadores</li>
+    <li>Cada uno con un pueblo: El Colorado, Clorinda, Pirané, Laguna Blanca y los demás</li>
+    <li>Rondas de preguntas con los datos de cada pueblo</li>
+  </ul>
+  <p style="color:var(--dim);font-size:14px">Se habilita cuando estén cargados los pueblos y el servidor de partidas.</p>
+  <button class="go" id="bMultiOk">Volver al menú</button>
+</div></div>
+<div class="modal" id="fact"><div class="card" id="factc"></div></div>
+
+<style>
+#mapa{position:fixed;inset:0;background:#1d2614;display:none;flex-direction:column;z-index:6}
+#mapa.on{display:flex}
+#mapa header{padding:max(10px,env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#2a1c0e;border-bottom:1px solid var(--gold)}
+#mapa header h2{margin:0;font-size:20px;flex:1 1 auto}
+.tabs{display:flex;gap:6px}
+.tabs button{background:#3a2a16;border:1px solid var(--gold);border-radius:8px;min-height:40px;padding:4px 12px;font-weight:800}
+.tabs button.on{background:var(--gold);color:#2a1a08}
+#mapsvg{flex:1;width:100%;min-height:0;touch-action:manipulation}
+#mapinfo{background:#2a1c0e;border-top:1px solid var(--gold);padding:10px 12px max(10px,env(safe-area-inset-bottom));max-height:42vh;overflow:auto}
+#mapinfo h3{margin:0;font-size:20px}
+#mapinfo .tipo{color:var(--gold);font-weight:800;font-size:13px}
+#mapinfo p{margin:6px 0}
+.lock{display:inline-block;background:#5a2216;border:1px solid var(--red);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:800}
+.open{display:inline-block;background:#3e5a22;border:1px solid #9fc46a;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:800}
+.pin{cursor:pointer}
+.pin text{font:800 30px "Alegreya Sans",sans-serif;paint-order:stroke;stroke:#1d2614;stroke-width:8px;fill:#f3e6c4}
+.pin.lockd circle{fill:#7a6a52}.pin.sel circle{stroke:#fff;stroke-width:3}
+</style>
+<div id="mapa">
+  <header><h2 class="disp">Modo historia</h2><button id="bMenu" class="bb" style="min-height:40px">Menú</button><div class="tabs"><button data-v="nea">Región NEA</button><button data-v="fsa" class="on">Formosa</button><button data-v="pue">Pueblos originarios</button></div></header>
+  <svg id="mapsvg" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="mapinfo"></div>
+</div>
+<script>
+{
+// ====================== helpers ======================
+const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => k * k * (3 - 2 * k);
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const noise = (x) => { const i = Math.floor(x), f = x - i; return lerp(hash(i), hash(i + 1), ease(f)); };
+function tint(hex, f) { const n = parseInt(hex.slice(1), 16); return `rgb(${Math.min(255, ((n >> 16) & 255) * f) | 0},${Math.min(255, ((n >> 8) & 255) * f) | 0},${Math.min(255, (n & 255) * f) | 0})`; }
+const $ = (id) => document.getElementById(id);
+
+// ====================== projection: north up, isometric ======================
+const ROT = 0.42, CA = Math.cos(ROT), SA = Math.sin(ROT), TILT = 0.56, HZ = 0.9;
+const prX = (x, y) => x * CA - y * SA, prY = (x, y) => (x * SA + y * CA) * TILT, dep = (x, y) => x * SA + y * CA;
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const cam = { x: 470, y: 790, z: 6 };
+function resize() { DPR = Math.min(1.6, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
+addEventListener('resize', resize); resize();
+const Z = () => cam.z * DPR;
+function P(x, y, h = 0) { const z = Z(); return [W / 2 + (prX(x, y) - prX(cam.x, cam.y)) * z, H * 0.46 + (prY(x, y) - prY(cam.x, cam.y)) * z - h * z * HZ]; }
+function toWorld(X, Y) { const z = Z(), a = (X - W / 2) / z + prX(cam.x, cam.y), b = ((Y - H * 0.46) / z + prY(cam.x, cam.y)) / TILT; return { x: a * CA + b * SA, y: -a * SA + b * CA }; }
+function worldT(c) { const z = Z(); c.setTransform(z * CA, z * SA * TILT, -z * SA, z * CA * TILT, W / 2 - prX(cam.x, cam.y) * z, H * 0.46 - prY(cam.x, cam.y) * z); }
+function poly(pts, fill) { g.beginPath(); pts.forEach((p, i) => { const s = P(p[0], p[1], p[2] || 0); i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); }
+const onScr = (s, m = 80) => s[0] > -m && s[0] < W + m && s[1] > -m && s[1] < H + m * 1.5;
+const SUN = { x: 0.55, y: -0.83 }, SHX = -0.62, SHY = 0.42;
+const lit = (nx, ny) => 0.72 + 0.28 * Math.max(-0.4, nx * SUN.x + ny * SUN.y);
+const vis = (nx, ny) => nx * SA + ny * CA > 0.02;
+
+// ====================== the land: the Bermejo runs along the west and the south ======================
+const RC = [[-120, 60], [40, 40], [150, 70], [235, 150], [205, 265], [95, 330], [78, 430], [175, 480], [292, 460], [338, 540], [306, 640], [330, 745], [430, 825], [560, 880], [700, 905], [830, 965], [950, 1080], [1080, 1180], [1300, 1260]];
+const RIV = (() => { const out = []; for (let i = 0; i < RC.length - 1; i++) { const p0 = RC[Math.max(0, i - 1)], p1 = RC[i], p2 = RC[i + 1], p3 = RC[Math.min(RC.length - 1, i + 2)];
+  for (let s = 0; s < 16; s++) { const u = s / 16, u2 = u * u, u3 = u2 * u, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3); out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
+  out.push(RC[RC.length - 1]); return out; })();
+function rDist(x, y) { let d = 1e9, bi = 0; RIV.forEach((p, i) => { const e = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (e < d) { d = e; bi = i; } }); return { d: Math.sqrt(d), i: bi }; }
+function northOf(i, off) { const a = RIV[Math.max(0, i - 1)], b = RIV[Math.min(RIV.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; let nx = dy / m, ny = -dx / m; if (ny > 0) { nx = -nx; ny = -ny; } const p = RIV[i]; return [p[0] + nx * off, p[1] + ny * off, dx / m, dy / m]; }
+const LANDI = rDist(480, 815).i, PIER = northOf(LANDI, 30);
+const BRIDGE = (() => { const r = rDist(790, 950); const p = RIV[r.i]; return { x: 790, y0: p[1] - 40, y1: p[1] + 40 }; })();
+const X_SM = 584, Y_OLD = 764, X_RP1 = 790, JN = { x: 600, y: 270 }, GX = (i) => 440 + 48 * i, GY = (j) => 400 + 52 * j;
+
+const TER = { min: -300, size: 1700, px: 2400 };
+const terrain = document.createElement('canvas'); terrain.width = terrain.height = TER.px;
+{ const c = terrain.getContext('2d'), k = TER.px / TER.size; c.scale(k, k); c.translate(-TER.min, -TER.min);
+  c.fillStyle = '#6a843c'; c.fillRect(TER.min, TER.min, TER.size, TER.size);
+  const r = rng(101), gr = ['#5f7a33', '#7a9444', '#6b8a3c', '#83994a', '#56722f', '#8c9a52', '#74883f', '#9aa25a'];
+  for (let i = 0; i < 8000; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size, rad = 4 + r() * 24; c.globalAlpha = 0.1 + r() * 0.18; c.fillStyle = gr[(r() * gr.length) | 0]; c.beginPath(); c.ellipse(x, y, rad, rad * (0.5 + r() * 0.5), r() * TAU, 0, TAU); c.fill(); }
+  for (let i = 0; i < 36; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size; if (x > 380 && x < 1080 && y > 200 && y < 900) continue; c.globalAlpha = 0.35; c.fillStyle = '#4c6530'; c.beginPath(); c.ellipse(x, y, 40 + r() * 50, 25 + r() * 30, r() * TAU, 0, TAU); c.fill(); }
+  const path = () => { c.beginPath(); RIV.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
+  c.lineJoin = c.lineCap = 'round';
+  [[70, '#a88a55', 0.55], [52, '#b8754a', 1], [46, '#c99a66', 1], [41, '#8a4a2c', 1], [32, '#a05a36', 1], [16, '#ac6640', 1]].forEach(([w, col, a]) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; path(); c.stroke(); });
+  c.globalAlpha = 1; }
+
+// ====================== the monte ======================
+const TREES = []; { const r = rng(77);
+  for (let gx = -250; gx < 1350; gx += 18) for (let gy = -250; gy < 1350; gy += 18) {
+    const x = gx + (r() - 0.5) * 14, y = gy + (r() - 0.5) * 14, d = noise(x * 0.011 + 3) * 0.55 + noise(y * 0.013 + 41) * 0.45;
+    if (d < 0.36 || rDist(x, y).d < 34 || Math.hypot(x - PIER[0], y - PIER[1]) < 26) continue;
+    TREES.push({ id: TREES.length, x, y, s: 0.8 + r() * 0.6, palm: r() < 0.17, hue: (r() * 4) | 0, wood: 25, fell: 0, seed: r() }); } }
+const treeGrid = new Map(); const TK = (x, y) => (Math.floor(x / 60)) + ',' + (Math.floor(y / 60));
+TREES.forEach((t) => { const k = TK(t.x, t.y); if (!treeGrid.has(k)) treeGrid.set(k, []); treeGrid.get(k).push(t); });
+function treesNear(x, y, r) { const out = []; for (let i = Math.floor((x - r) / 60); i <= Math.floor((x + r) / 60); i++) for (let j = Math.floor((y - r) / 60); j <= Math.floor((y + r) / 60); j++) { const a = treeGrid.get(i + ',' + j); if (a) for (const t of a) if (!t.fell && Math.hypot(t.x - x, t.y - y) < r) out.push(t); } return out; }
+function nearestTree(x, y) { for (const r of [60, 140, 300]) { const a = treesNear(x, y, r); if (a.length) { a.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y)); return a[0]; } } return null; }
+
+// ====================== building types ======================
+const BT = {
+  muelle: { n: 'Embarcadero Km 192', depot: 1, pop: 0, w: 8, d: 8, h: 0, work: 1 },
+  rancho: { n: 'Rancho Barrios y Blume', w: 22, d: 15, h: 10, wall: '#a87a50', roof: '#c9a45e', work: 70, depot: 1, pop: 4 },
+  corral: { n: 'Corral', w: 34, d: 34, h: 0, work: 40, farm: 'f' },
+  fonda: { n: 'La Fonda', w: 32, d: 20, h: 13, wall: '#8e5d38', roof: '#cfa962', work: 110, depot: 1, pop: 5 },
+  comisaria: { n: 'Subcomisaría Bermejo', w: 26, d: 17, h: 11, wall: '#e3dac4', roof: '#caa65c', work: 130, pop: 2 },
+  chacra: { n: 'Chacra de algodón', w: 60, d: 46, h: 0, work: 50, farm: 'c' },
+  desmotadora: { n: 'Desmotadora Oficial', w: 50, d: 28, h: 18, wall: '#b9a58a', roof: '#a6acad', flat: 1, work: 180, depot: 1, pop: 3 },
+  casa: { n: 'Casa', w: 11, d: 9, h: 7, wall: '#e9e0cb', roof: '#a9503a', work: 40, pop: 5 },
+  escuela: { n: 'Escuela 166', w: 38, d: 17, h: 11, wall: '#c8875a', roof: '#a9503a', work: 160, pop: 2 },
+  muni: { n: 'Municipalidad', w: 30, d: 18, h: 12, wall: '#efe9dc', roof: '#a9503a', work: 160, depot: 1, pop: 2 },
+  puente: { n: 'Puente Libertad', w: 12, d: 80, h: 3, work: 300 },
+  epes: { n: 'EPES 1', w: 38, d: 17, h: 12, wall: '#e8d8b0', roof: '#a9503a', work: 140, pop: 2 },
+  hospital: { n: 'Hospital', w: 38, d: 22, h: 12, wall: '#f4f4f0', roof: '#c9cfd2', flat: 1, work: 160, pop: 2 },
+  pista: { n: 'Pista de avionetas', w: 90, d: 10, h: 0, work: 60 },
+  pileta: { n: 'La Pileta', w: 36, d: 24, h: 0, work: 110 },
+  coop: { n: 'Cooperativa (tanque)', w: 10, d: 10, h: 30, work: 100 },
+  fusion: { n: 'Fusión de Culturas', w: 5, d: 5, h: 9, work: 60 },
+  costanera: { n: 'Paseo Costanero', w: 150, d: 8, h: 0, work: 120 },
+  parque: { n: 'Parque Acuático', w: 40, d: 26, h: 0, work: 150 },
+  terminal: { n: 'Terminal de Ómnibus', w: 46, d: 22, h: 10, wall: '#e3e7ea', roof: '#7f8c94', flat: 1, work: 160, depot: 1, pop: 3 },
+  cartelE: { n: 'Cartel acceso Este', w: 60, d: 7, h: 3, work: 90 },
+  cartelN: { n: 'Cartel acceso Norte', w: 60, d: 7, h: 3, work: 90 },
+};
+
+// ====================== the story: 13 missions, real places, real facts ======================
+const M = [
+  { y: '1904', t: 'Kilómetro 192', s: 'Barranca norte del río Bermejo', goals: [['res', 'w', 30, 'Juntá 30 de madera talando el monte']], builds: [],
+    fact: 'Entre 1904 y 1905 se habilitó la Línea de Navegación del Río Bermejo. Este paraje de monte, sobre la barranca norte, quedó en los mapas como Km. 192 N.R.B.',
+    q: ['¿Qué nombre técnico tenía el paraje en 1904?', ['Km. 192 N.R.B.', 'Puerto Zapallar', 'Colonia Bermejo'], 0], cam: [480, 800] },
+  { y: '1910', t: 'Primeros pobladores', s: 'Nicolás Barrios y María Blume', goals: [['bld', 'rancho', 1, 'Levantá el rancho'], ['bld', 'corral', 1, 'Armá un corral para el ganado'], ['pop', 6, 'Llegá a 6 pobladores']],
+    builds: [['rancho', 640, 740, { w: 40 }], ['corral', 664, 790, { w: 25 }]],
+    fact: 'En 1910 se radicaron Nicolás Barrios y María Blume, la primera familia de pobladores, dedicada a la ganadería entre esteros y quebrachos.',
+    q: ['¿Quiénes fueron los primeros pobladores, en 1910?', ['Nicolás Barrios y María Blume', 'Oscar Gigena Centeno', 'Pedro Barraza'], 0], cam: [640, 760] },
+  { y: '1926', t: 'La Fonda', s: 'Doña Bonifacia Méndez', goals: [['bld', 'fonda', 1, 'Construí La Fonda sobre la barranca']],
+    builds: [['fonda', 470, 790, { w: 60, f: 20 }]],
+    fact: 'En 1926 llegó doña Bonifacia Méndez con sus hijas e instaló «La Fonda», el primer hospedaje del lugar, frente al puerto improvisado.',
+    q: ['¿Quién abrió La Fonda en 1926?', ['Doña Bonifacia Méndez', 'María Blume', 'Una empresa de vapores'], 0], cam: [480, 790] },
+  { y: '1935', t: 'La mensura', s: 'El agrimensor Oscar Gigena Centeno', goals: [['flag', 'mensura', 'Contratá la mensura de la colonia'], ['res', 'f', 40, 'Juntá 40 de comida']],
+    actions: [['mensura', 'Contratar la mensura', { f: 30 }]],
+    fact: 'En 1935, Oscar Gigena Centeno inició la mensura y bautizó la colonia «El Colorado» por el tono rojizo de las aguas del río.',
+    q: ['¿Por qué se llama El Colorado?', ['Por el color rojizo del río Bermejo', 'Por el color de las casas', 'Por el apellido de un poblador'], 0], cam: [584, 640] },
+  { y: '1936', t: 'Fundación', s: '11 de febrero de 1936', goals: [['bld', 'comisaria', 1, 'Construí la Subcomisaría Bermejo sobre la calle del río']],
+    builds: [['comisaria', 548, 744, { w: 80, f: 30 }]],
+    fact: 'El 11 de febrero de 1936, fecha que se recuerda como fundación, el sargento Pedro Barraza estableció la Subcomisaría «Bermejo» en un rancho de barro, sobre la única calle del pueblo viejo, paralela al río.',
+    q: ['¿Qué fecha se recuerda como fundación de El Colorado?', ['11 de febrero de 1936', '8 de febrero de 1958', '25 de mayo de 1944'], 0], cam: [550, 750] },
+  { y: '1937', t: 'El oro blanco', s: 'Algodón al noreste, desmotadora al sureste', goals: [['bld', 'chacra', 2, 'Abrí 2 chacras de algodón'], ['res', 'c', 40, 'Cosechá 40 de algodón'], ['bld', 'desmotadora', 1, 'Construí la Desmotadora Oficial']],
+    builds: [['chacra', 690, 300, { w: 40 }], ['chacra', 780, 330, { w: 40 }], ['desmotadora', 880, 780, { w: 100, c: 30 }]],
+    fact: 'Entre 1936 y 1941 llegó el auge algodonero, con colonos europeos y criollos. En 1937 Mario Marino Giroldi inició el transporte, y entre 1939 y 1941 se instalaron al sureste la Chacra Experimental y la Desmotadora Oficial, que en 1956 pasaron al INTA.',
+    q: ['¿Cómo le decían al algodón en esos años?', ['El oro blanco', 'La plata del monte', 'El trigo del Chaco'], 0], cam: [760, 480] },
+  { y: '1942', t: 'El Pueblo Nuevo', s: 'Hacia el norte, por Av. San Martín', goals: [['bld', 'escuela', 1, 'Construí la escuela en San Martín y 25 de Mayo'], ['bld', 'casa', 4, 'Construí 4 casas en el Pueblo Nuevo']],
+    builds: [['escuela', 560, 634, { w: 110, c: 20 }]],
+    fact: 'Entre 1942 y 1943, Gigena Centeno trazó el Pueblo Nuevo hacia el norte, con manzanas amplias y la Av. San Martín como eje. La Escuela 116 empezó en un rancho cerca del río, y en 1947 se inauguró su edificio de material.',
+    q: ['¿Hacia dónde creció el Pueblo Nuevo?', ['Hacia el norte, por Av. San Martín', 'Hacia el sur, cruzando el río', 'Hacia el oeste, sobre los esteros'], 0], cam: [584, 600] },
+  { y: '1951', t: 'Luz y municipio', s: 'Electricidad, Municipalidad, Ruta 1 y Ruta 9', goals: [['bld', 'muni', 1, 'Construí la Municipalidad junto a la plaza'], ['bld', 'casa', 8, 'Llegá a 8 casas']],
+    builds: [['muni', 656, 530, { w: 100, c: 60 }]],
+    fact: 'En 1951 llegó la luz eléctrica (de 20 a 24 h). En 1952 se abrió la Ruta 9 hacia el noreste, en 1955 se creó la Parroquia San Antonio y en 1957 el pueblo fue elevado a Municipalidad.',
+    q: ['¿Qué llegó a El Colorado en 1951?', ['La luz eléctrica', 'El puente', 'La terminal de ómnibus'], 0], cam: [640, 520] },
+  { y: '1958', t: 'Puente Libertad', s: 'Al sur, hacia el Chaco', goals: [['bld', 'puente', 1, 'Construí el Puente Libertad sobre el Bermejo']],
+    builds: [['puente', BRIDGE.x, (BRIDGE.y0 + BRIDGE.y1) / 2, { w: 180, f: 80, c: 60 }]],
+    fact: 'El 8 de febrero de 1958 se inauguró el Puente Libertad, en el extremo sur de la ciudad. Terminó el cruce en balsas y en la «barcaza alemana», y El Colorado se unió con el Chaco.',
+    q: ['¿Dónde está el Puente Libertad?', ['Al sur, sobre el Bermejo, hacia el Chaco', 'Al norte, en el cruce de rutas', 'Al este, junto al aeródromo'], 0], cam: [790, 900] },
+  { y: '1960', t: 'Salud y educación', s: 'Secundaria, hospital y avionetas', goals: [['bld', 'epes', 1, 'Construí la EPES 1'], ['bld', 'hospital', 1, 'Construí el Hospital'], ['bld', 'pista', 1, 'Abrí la pista de avionetas en el centro este']],
+    builds: [['epes', 512, 582, { w: 90, c: 40 }], ['hospital', 656, 476, { w: 100, c: 50 }], ['pista', 718, 604, { w: 30 }]],
+    fact: 'En 1960 se fundó la EPES N.º 1, la primera secundaria de la provincia, y en 1962 el Hospital. En un descampado del centro este aterrizaban avionetas con remedios todas las semanas y durante las inundaciones.',
+    q: ['¿Qué traían las avionetas sanitarias?', ['Remedios', 'Algodón', 'Correo del Paraguay'], 0], cam: [620, 540] },
+  { y: '1969', t: 'Una ciudad que crece', s: 'La Pileta, la Cooperativa y los monumentos', goals: [['bld', 'pileta', 1, 'Construí La Pileta sobre la vieja pista'], ['bld', 'coop', 1, 'Levantá el tanque de la Cooperativa'], ['bld', 'fusion', 1, 'Erigí «Fusión de Culturas»']],
+    builds: [['pileta', 706, 606, { w: 80, c: 40 }], ['coop', 704, 424, { w: 70 }], ['fusion', 595, 706, { w: 40, c: 20 }]],
+    fact: 'En 1963 nació la Cooperativa de Servicios Públicos, con agua potable desde 1968. Entre 1969 y 1970 se inauguró La Pileta del Polideportivo donde aterrizaban las avionetas. En 1994 se erigió «Fusión de Culturas», en hierro reciclado.',
+    q: ['¿A quiénes homenajea «Fusión de Culturas»?', ['A la mujer originaria, la criolla y la inmigrante', 'A los obreros del puente', 'A los primeros maestros'], 0], cam: [650, 560] },
+  { y: '2013', t: 'Costanera y parque', s: 'Al sureste, junto al puente', goals: [['bld', 'costanera', 1, 'Construí el Paseo Costanero'], ['bld', 'parque', 1, 'Construí el Parque Acuático']],
+    builds: [['costanera', 710, 868, { w: 100 }], ['parque', 850, 905, { w: 120, c: 60 }]],
+    fact: 'El 15 de marzo de 2013 se bautizó el Paseo Costanero «Demetrio Ramírez», en honor a un obrero del Puente Libertad. En 2016 se construyeron, al sureste y junto al puente, el circuito del Camping Municipal y el Parque Acuático.',
+    q: ['¿Dónde están el camping y el parque acuático?', ['Al sureste, junto al Puente Libertad', 'En la Plaza San Martín', 'Al norte, en el acceso de las rutas'], 0], cam: [800, 890] },
+  { y: '2017', t: 'Los dos carteles', s: 'Acceso Este y acceso Norte', goals: [['bld', 'cartelE', 1, 'Levantá el cartel de acero del acceso Este'], ['bld', 'terminal', 1, 'Construí la Terminal de Ómnibus'], ['bld', 'cartelN', 1, 'Levantá el cartel del acceso Norte']],
+    builds: [['cartelE', 812, 584, { w: 80, c: 40 }], ['terminal', 836, 520, { w: 150, c: 60 }], ['cartelN', 634, 246, { w: 80, c: 40 }]],
+    fact: 'En 2017 se levantó en el acceso Este, sobre la Av. Néstor Kirchner y la Ruta 1, el cartel «EL COLORADO» de acero inoxidable, junto a la imagen de Jesús Misericordioso. El 31 de mayo de 2019 se inauguró la Terminal de Ómnibus, y en el acceso Norte, cruce de las Rutas 3 y 9, se suma el segundo cartel.',
+    q: ['¿Dónde está el cartel de acero de 2017?', ['En el acceso Este, Av. Néstor Kirchner y Ruta 1', 'En la costanera', 'Frente a la escuela 166'], 0], cam: [740, 420] },
+];
+
+// ====================== state ======================
+let G;
+function fresh() {
+  return { m: 0, res: { w: 15, f: 20, c: 0, s: 0 }, B: [], V: [], flags: {}, fallen: [], t: 0, sel: [], mode: null, won: false, intro: 0 };
+}
+function popCap() { return 4 + G.B.filter((b) => b.done).reduce((a, b) => a + (BT[b.k].pop || 0), 0); }
+function count(k) { return G.B.filter((b) => b.k === k && b.done).length; }
+function addB(k, x, y, done = false) { const b = { k, x, y, p: done ? BT[k].work : 0, done, t0: G.t, id: Math.random().toString(36).slice(2, 8) }; G.B.push(b); clearAround(b); revealAt(x, y, 90); return b; }
+function clearAround(b) { const T = BT[b.k], r = Math.max(T.w, T.d) * 0.7 + 6; for (const t of treesNear(b.x, b.y, r)) { t.fell = G.t || 0.01; G.fallen.push(t.id); } }
+function addV(x, y) { const v = { x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, task: 'idle', tx: x, ty: y, carry: 0, ct: null, tgt: null, ph: Math.random() * 9, off: Math.random(), col: ['#cfc4a8', '#a07a50', '#6a7a8a', '#d8cdb0', '#8a6a4a', '#e9e2d0'][(Math.random() * 6) | 0], dress: Math.random() < 0.4, timer: 0 }; G.V.push(v); return v; }
+
+// ====================== fog of war ======================
+const fogC = document.createElement('canvas'); fogC.width = fogC.height = 340; const fg = fogC.getContext('2d');
+const FK = 340 / TER.size;
+function fogReset() { fg.globalCompositeOperation = 'source-over'; fg.fillStyle = '#0e100a'; fg.fillRect(0, 0, 340, 340); }
+function revealAt(x, y, r) { fg.globalCompositeOperation = 'destination-out'; const cx = (x - TER.min) * FK, cy = (y - TER.min) * FK, rr = r * FK, gr = fg.createRadialGradient(cx, cy, rr * 0.5, cx, cy, rr); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gr; fg.beginPath(); fg.arc(cx, cy, rr, 0, TAU); fg.fill(); }
+
+// ====================== sound ======================
+let AC = null; function snd(type) { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain(); o.connect(gn); gn.connect(AC.destination);
+  const S = { chop: [180, 90, 0.08, 'square', 0.05], build: [320, 200, 0.06, 'triangle', 0.08], ok: [520, 780, 0.25, 'triangle', 0.12], bad: [220, 140, 0.25, 'sawtooth', 0.08], pick: [660, 660, 0.05, 'sine', 0.06], done: [392, 784, 0.5, 'triangle', 0.14] }[type];
+  o.type = S[3]; o.frequency.setValueAtTime(S[0], t); o.frequency.exponentialRampToValueAtTime(S[1], t + S[2]); gn.gain.setValueAtTime(S[4], t); gn.gain.exponentialRampToValueAtTime(0.0001, t + S[2] + 0.05); o.start(t); o.stop(t + S[2] + 0.06);
+  if (type === 'done') [523, 659, 784].forEach((f, i) => { const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = 'triangle'; o2.frequency.value = f; o2.connect(g2); g2.connect(AC.destination); g2.gain.setValueAtTime(0.08, t + 0.15 * i); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.15 * i + 0.6); o2.start(t + 0.15 * i); o2.stop(t + 0.15 * i + 0.7); });
+} catch (e) { } }
+
+// ====================== UI ======================
+let toastT = 0; function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); toastT = 2.2; }
+const RN = { w: 'madera', f: 'comida', c: 'algodón' };
+const costTxt = (c) => Object.entries(c).map(([k, v]) => `${v} de ${RN[k]}`).join(', ');
+const afford = (c) => Object.entries(c).every(([k, v]) => G.res[k] >= v);
+function goalOK(gl) { if (gl[0] === 'res') return G.res[gl[1]] >= gl[2]; if (gl[0] === 'bld') return count(gl[1]) >= gl[2]; if (gl[0] === 'pop') return G.V.length >= gl[1]; if (gl[0] === 'flag') return !!G.flags[gl[1]]; return false; }
+let minimized = false;
+function renderMission() {
+  const el = $('mission'); if (G.m >= M.length) { el.innerHTML = '<h2 class="disp">El Colorado, 2026</h2>'; return; }
+  const m = M[G.m];
+  const goals = m.goals.map((gl) => `<li class="${goalOK(gl) ? 'ok' : ''}">${goalTxt(gl)}</li>`).join('');
+  const bl = (m.builds || []).map(([k, x, y, c], i) => { const placed = G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4); if (placed) return ''; return `<button class="bb" data-b="${i}" ${afford(c) ? '' : 'disabled'}>${BT[k].n}<small>${costTxt(c)}</small></button>`; }).join('');
+  const ac = (m.actions || []).map(([k, n, c], i) => G.flags[k] ? '' : `<button class="bb" data-a="${i}" ${afford(c) ? '' : 'disabled'}>${n}<small>${costTxt(c)}</small></button>`).join('');
+  el.className = minimized ? 'min' : '';
+  el.innerHTML = `<h2 class="disp"><span>${m.t}</span><button id="bMin">${minimized ? 'ver' : 'ocultar'}</button></h2><div class="sub">${m.s}</div><ul>${goals}</ul><div class="blds">${bl}${ac}</div>`;
+}
+$('mission').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'bMin') { minimized = !minimized; renderMission(); return; }
+  const m = M[G.m];
+  if (b.dataset.b !== undefined) { const [k, x, y, c] = m.builds[+b.dataset.b]; if (!afford(c)) return toast('Te faltan recursos');
+    for (const [r, v] of Object.entries(c)) G.res[r] -= v; const nb = addB(k, x, y); assignBuild(nb, 3); flyTo(x, y); snd('build'); toast(`Obra iniciada: ${BT[k].n}`); renderMission(); }
+  if (b.dataset.a !== undefined) { const [k, n, c] = m.actions[+b.dataset.a]; if (!afford(c)) return toast('Te faltan recursos'); for (const [r, v] of Object.entries(c)) G.res[r] -= v; G.flags[k] = G.t; snd('build'); toast('El agrimensor traza la colonia hacia el norte'); flyTo(584, 600); renderMission(); }
+});
+function flyTo(x, y) { G.fly = { x0: cam.x, y0: cam.y, x, y, t: 0 }; }
+function selected() { return G.sel.length ? G.V.filter((v) => G.sel.includes(v)) : []; }
+function idleOrSel(n) { const s = selected(); if (s.length) return s; const id = G.V.filter((v) => v.task === 'idle'); return (id.length ? id : G.V).slice(0, n); }
+function assignBuild(b, n) { const rank = (v) => v.task === 'idle' ? 0 : v.task === 'build' ? 2 : 1; const vs = G.sel.length ? selected() : G.V.slice().sort((p, q) => rank(p) - rank(q) || Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, Math.max(1, Math.min(n, G.V.filter((v) => v.task !== 'build').length || 1))); vs.forEach((v) => { v.task = 'build'; v.tgt = b; }); }
+$('bAll').onclick = () => { G.sel = G.sel.length === G.V.length ? [] : G.V.slice(); toast(G.sel.length ? `${G.sel.length} pobladores elegidos: tocá un árbol, un corral o una obra` : 'Selección vacía'); snd('pick'); };
+$('bChop').onclick = () => { const vs = idleOrSel(99); vs.forEach((v) => { v.task = 'chop'; v.tgt = null; }); toast(`${vs.length} a talar el monte`); G.sel = []; };
+$('bFarm').onclick = () => { const farms = G.B.filter((b) => b.done && BT[b.k].farm); if (!farms.length) return toast('Primero armá un corral o una chacra'); const vs = idleOrSel(99); vs.forEach((v, i) => { v.task = 'farm'; v.tgt = farms[i % farms.length]; }); toast(`${vs.length} a cosechar`); G.sel = []; };
+$('bHouse').onclick = () => { if (G.m < 6) return toast('Las casas del Pueblo Nuevo se habilitan en 1942'); G.mode = G.mode === 'casa' ? null : 'casa'; $('bHouse').classList.toggle('on', !!G.mode); toast(G.mode ? 'Tocá un lugar del pueblo (25 de madera)' : 'Construcción cancelada'); };
+$('bMapa') && ($('bMapa').onclick = () => abrirMapa());
+$('bTrain').onclick = () => { if (G.V.length >= popCap()) return toast('No hay lugar: construí casas o edificios'); if (G.res.f < 20) return toast('Necesitás 20 de comida'); G.res.f -= 20; const d = depots()[0]; addV(d.x, d.y + 6); snd('pick'); toast('Llegó un poblador'); };
+
+// ====================== simulation ======================
+function depots() { return G.B.filter((b) => b.done && BT[b.k].depot); }
+function nearestDepot(x, y) { let best = null, bd = 1e9; for (const b of depots()) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } } return best; }
+const RATE = () => 1 + G.m * 0.12;
+function moveTo(v, x, y, dt, sp = 30) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy); if (d < 1.5) return true; const s = Math.min(d, sp * dt); v.x += dx / d * s; v.y += dy / d * s; v.ph += dt * 9; v.mv = true; return false; }
+function step(dt) {
+  G.t += dt;
+  for (const v of G.V) {
+    v.mv = false; v.work = false;
+    if (v.task === 'move') { if (moveTo(v, v.tx, v.ty, dt)) v.task = 'idle'; }
+    else if (v.task === 'build') { const b = v.tgt; if (!b || b.done) { v.task = 'chop'; v.tgt = null; continue; } const T = BT[b.k], ax = b.x + ((v.off ?? 0.5) - 0.5) * T.w * 0.6, ay = b.y + T.d / 2 + 4;
+      if (moveTo(v, ax, ay, dt)) { v.work = true; b.p += dt * 10 * RATE(); v.timer += dt; if (v.timer > 0.5) { v.timer = 0; if (onScr(P(b.x, b.y), 0)) snd('build'); } if (b.p >= T.work) { b.done = true; b.p = T.work; b.tDone = G.t; revealAt(b.x, b.y, 130); snd('done'); toast(`${T.n}: terminado`); } } }
+    else if (v.task === 'chop' || v.task === 'farm') {
+      const type = v.task === 'chop' ? 'w' : (v.tgt && BT[v.tgt.k].farm) || 'f';
+      if (v.carry >= 10 || (v.ret && v.carry > 0)) { const d = nearestDepot(v.x, v.y); if (!d) { v.task = 'idle'; continue; } if (moveTo(v, d.x, d.y + BT[d.k].d / 2 + 3, dt)) { G.res[v.ct] = (G.res[v.ct] || 0) + v.carry; floatTxt(d.x, d.y, `+${v.carry}`, v.ct); v.carry = 0; v.ret = false; } continue; }
+      if (v.task === 'chop') { if (!v.tgt || v.tgt.fell) { v.tgt = nearestTree(v.x, v.y); if (!v.tgt) { v.task = 'idle'; continue; } }
+        const t = v.tgt; if (moveTo(v, t.x + 3, t.y + 2, dt)) { v.work = true; v.timer += dt * RATE(); if (v.timer > 0.4) { v.timer = 0; v.carry++; v.ct = 'w'; t.wood--; if (onScr(P(t.x, t.y), 0)) snd('chop'); if (t.wood <= 0) { t.fell = G.t; G.fallen.push(t.id); v.ret = true; } } } }
+      else { const b = v.tgt; if (!b || !b.done) { v.task = 'idle'; continue; } const T = BT[b.k], ox = (hash(G.V.indexOf(v)) - 0.5) * T.w * 0.7, oy = (hash(G.V.indexOf(v) + 9) - 0.5) * T.d * 0.6;
+        if (moveTo(v, b.x + ox, b.y + oy, dt)) { v.work = true; v.timer += dt * RATE(); if (v.timer > 0.55) { v.timer = 0; v.carry++; v.ct = type; } } }
+    }
+    revealSoft(v);
+  }
+  // historical arrivals: the steamer brings settlers at the start
+  if (G.intro < 1) { G.intro = Math.min(1, G.intro + dt / 6); if (G.intro >= 0.9 && !G.flags.landed) { G.flags.landed = 1; for (let i = 0; i < 3; i++) addV(PIER[0] + i * 3, PIER[1] - 4); G.V.forEach((v) => { v.task = 'chop'; }); toast('Llegaron los primeros pobladores'); } }
+  // mission completion
+  if (!G.won && G.m < M.length && G.flags.landed && M[G.m].goals.every(goalOK) && !$('fact').classList.contains('on')) completeMission();
+  if (G.fly) { G.fly.t += dt / 1.1; const k = ease(clamp(G.fly.t)); cam.x = lerp(G.fly.x0, G.fly.x, k); cam.y = lerp(G.fly.y0, G.fly.y, k); if (G.fly.t >= 1) G.fly = null; }
+}
+let revT = 0; function revealSoft(v) { if (G.t - (v.rv || 0) > 0.6) { v.rv = G.t; revealAt(v.x, v.y, 55); } }
+const floats = []; function floatTxt(x, y, s, r) { floats.push({ x, y, s, r, t: 0 }); }
+
+function completeMission() {
+  const m = M[G.m]; snd('done');
+  const opts = m.q[1].map((o, i) => ({ o, i })).sort(() => Math.random() - 0.5);
+  $('factc').innerHTML = `<h3>${m.y} · Misión cumplida</h3><h1 class="disp">${m.t}</h1><p>${m.fact}</p><h3 style="margin-top:14px">Pregunta</h3><p><b>${m.q[0]}</b></p><div class="opts">${opts.map(({ o, i }) => `<button data-i="${i}">${o}</button>`).join('')}</div><div id="qres"></div>`;
+  $('fact').classList.add('on');
+  $('factc').querySelectorAll('.opts button').forEach((b) => b.onclick = () => {
+    if ($('factc').dataset.done) return; $('factc').dataset.done = 1;
+    const ok = +b.dataset.i === m.q[2]; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('factc').querySelector(`[data-i="${m.q[2]}"]`).classList.add('right');
+    snd(ok ? 'ok' : 'bad'); if (ok) { G.res.s += 10; G.res.w += 40; G.res.f += 40; G.res.c += G.m >= 4 ? 40 : 0; }
+    $('qres').innerHTML = `<p>${ok ? '¡Correcto! Ganaste 10 de saber y recursos de premio.' : 'No era esa. La correcta quedó marcada en verde.'}</p><button class="go" id="bNext">${G.m + 1 < M.length ? `Avanzar a ${M[G.m + 1].y}` : 'Ver El Colorado hoy'}</button>`;
+    $('bNext').onclick = nextMission;
+  });
+}
+function nextMission() {
+  $('fact').classList.remove('on'); delete $('factc').dataset.done;
+  G.m++;
+  if (G.m >= M.length) { G.won = true; showWin(); save(); return; }
+  const m = M[G.m]; for (let i = 0; i < 2; i++) addV(G.m >= 9 ? BRIDGE.x : PIER[0], G.m >= 9 ? BRIDGE.y0 - 10 : PIER[1] - 4);
+  if (G.V.length > popCap()) G.V.length = popCap();
+  revealAt(m.cam[0], m.cam[1], 180); flyTo(m.cam[0], m.cam[1]); toast(`${m.y}: ${m.t}. Llegaron 2 colonos`); renderMission(); save();
+}
+function showWin() {
+  $('factc').innerHTML = `<h3>2026 · La Perla del Sur</h3><h1 class="disp">El Colorado</h1><p>Del Kilómetro 192 a la ciudad de hoy: levantaste ${G.B.filter((b) => b.done).length} edificios con ${G.V.length} pobladores y juntaste ${G.res.s} de saber.</p><p>Tu pueblo tiene el puente al sur, la plaza en el centro, la costanera, el parque acuático y los dos carteles de bienvenida.</p><button class="go" id="bAgain">Jugar de nuevo</button><div class="brand">DIA · Didáctica con IA · Aprendé jugando</div>`;
+  $('fact').classList.add('on'); $('bAgain').onclick = () => { $('fact').classList.remove('on'); newGame(); };
+  revealAt(600, 600, 1000); flyTo(620, 620); cam.z = 2.2;
+}
+
+// ====================== drawing ======================
+function drawTree(t) {
+  const s0 = P(t.x, t.y); if (!onScr(s0)) return; const z = Z(), sz = t.s * 6 * z;
+  const f = t.fell ? clamp((G.t - t.fell) / 0.6) : 0; if (f >= 1) { if (G.t - t.fell < 20) { g.fillStyle = '#6a4a2e'; g.beginPath(); g.ellipse(s0[0], s0[1], sz * 0.14, sz * 0.07, 0, 0, TAU); g.fill(); } return; }
+  g.save(); g.translate(s0[0], s0[1]);
+  g.fillStyle = 'rgba(18,28,10,0.3)'; g.beginPath(); g.ellipse(SHX * sz * 0.9, SHY * sz * 0.35, sz * 0.95, sz * 0.36, 0, 0, TAU); g.fill();
+  g.rotate(f * f * 1.45 + Math.sin(G.t * 1.3 + t.seed * 9) * 0.03); g.globalAlpha = 1 - f * 0.6;
+  if (sz < 4) { g.fillStyle = '#4d6a2c'; g.beginPath(); g.arc(0, -sz, sz * 0.8, 0, TAU); g.fill(); g.restore(); return; }
+  if (t.palm) { g.strokeStyle = '#7a6448'; g.lineWidth = Math.max(1, sz * 0.12); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sz * 0.15, -sz, sz * 0.05, -sz * 2.1); g.stroke();
+    g.strokeStyle = t.hue % 2 ? '#7c9a3e' : '#6a8a36'; g.lineWidth = Math.max(1, sz * 0.11); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t.seed * 3; g.beginPath(); g.moveTo(sz * 0.05, -sz * 2.1); g.quadraticCurveTo(sz * 0.05 + Math.cos(a) * sz * 0.6, -sz * 2.3 + Math.sin(a) * sz * 0.3, sz * 0.05 + Math.cos(a) * sz * 0.95, -sz * 1.85 + Math.sin(a) * sz * 0.45); g.stroke(); } }
+  else { const C = [['#3b5622', '#52722e', '#76964a'], ['#435c24', '#5e7a30', '#8aa250'], ['#3e5a2a', '#557a3a', '#7d9c58'], ['#4a5a22', '#6a7a2e', '#97a050']][t.hue];
+    g.fillStyle = '#5a4028'; g.fillRect(-sz * 0.08, -sz * 0.9, sz * 0.16, sz * 0.9);
+    g.fillStyle = C[0]; g.beginPath(); g.arc(0, -sz * 1.2, sz * 0.78, 0, TAU); g.arc(-sz * 0.42, -sz * 1.0, sz * 0.5, 0, TAU); g.arc(sz * 0.35, -sz * 1.05, sz * 0.48, 0, TAU); g.fill();
+    g.fillStyle = C[1]; g.beginPath(); g.arc(sz * 0.18, -sz * 1.38, sz * 0.55, 0, TAU); g.fill(); g.fillStyle = C[2]; g.beginPath(); g.arc(sz * 0.32, -sz * 1.58, sz * 0.27, 0, TAU); g.fill(); }
+  g.restore();
+}
+function box3(cx, cy, hx, hy, L, Wd, z0, z1, col, top) {
+  const vx = -hy, vy = hx, p = (a, b) => [cx + hx * a + vx * b, cy + hy * a + vy * b], FL = p(L / 2, Wd / 2), FR = p(L / 2, -Wd / 2), BR = p(-L / 2, -Wd / 2), BL = p(-L / 2, Wd / 2);
+  for (const [A, B, nx, ny] of [[FL, FR, hx, hy], [FR, BR, -vx, -vy], [BR, BL, -hx, -hy], [BL, FL, vx, vy]]) if (vis(nx, ny)) poly([[A[0], A[1], z0], [B[0], B[1], z0], [B[0], B[1], z1], [A[0], A[1], z1]], tint(col, lit(nx, ny) * 0.86));
+  poly([[FL[0], FL[1], z1], [FR[0], FR[1], z1], [BR[0], BR[1], z1], [BL[0], BL[1], z1]], top || tint(col, 1.06));
+}
+function shadowQ(cx, cy, hx, hy, L, Wd, h, a = 0.3) { const vx = -hy, vy = hx, ox = SHX * h, oy = SHY * h, p = (u, v) => [cx + hx * u + vx * v + ox, cy + hy * u + vy * v + oy]; poly([p(L / 2, Wd / 2), p(L / 2, -Wd / 2), p(-L / 2, -Wd / 2), p(-L / 2, Wd / 2)], `rgba(18,22,10,${a})`); }
+function house(b, T, prog, wallC, roofC) {
+  const x0 = b.x - T.w / 2, x1 = b.x + T.w / 2, y0 = b.y - T.d / 2, y1 = b.y + T.d / 2, hh = T.h * clamp(prog / 0.7), rh = (T.flat ? 0.28 : 0.55) * T.d * clamp((prog - 0.7) / 0.3), sh = (T.h + rh) * 0.8;
+  poly([[x0, y0], [x1, y0], [x1, y1], [x1 + SHX * sh, y1 + SHY * sh], [x0 + SHX * sh, y1 + SHY * sh], [x0 + SHX * sh, y0 + SHY * sh]], 'rgba(18,22,10,0.3)');
+  poly([[x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2]], 'rgba(150,120,80,0.35)');
+  if (prog < 1) { g.strokeStyle = '#6b4a2a'; g.lineWidth = Math.max(1, Z() * 0.5); for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) { const a = P(cx, cy), c = P(cx, cy, T.h * 1.1); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); } }
+  if (rh > 0) poly([[x0 - 1, y0 - 1.5, hh], [x1 + 1, y0 - 1.5, hh], [x1 + 1, b.y, hh + rh], [x0 - 1, b.y, hh + rh]], tint(roofC, 0.7));
+  poly([[x0, y1, 0], [x1, y1, 0], [x1, y1, hh], [x0, y1, hh]], tint(wallC, lit(0, 1)));
+  poly([[x1, y0, 0], [x1, y1, 0], [x1, y1, hh], [x1, y0, hh]], tint(wallC, lit(1, 0) * 0.9));
+  if (hh > T.h * 0.6) { const dx = b.x - T.w * 0.15; poly([[dx - 1.4, y1, 0], [dx + 1.4, y1, 0], [dx + 1.4, y1, T.h * 0.6], [dx - 1.4, y1, T.h * 0.6]], '#3a2616'); for (const wx of T.w > 12 ? [b.x + T.w * 0.18, b.x + T.w * 0.34] : [b.x + T.w * 0.25]) poly([[wx - 1.2, y1, T.h * 0.35], [wx + 1.2, y1, T.h * 0.35], [wx + 1.2, y1, T.h * 0.62], [wx - 1.2, y1, T.h * 0.62]], '#2b2218'); }
+  if (rh > 0) { poly([[x1, y0, hh], [x1, y1, hh], [x1, b.y, hh + rh]], tint(wallC, lit(1, 0) * 0.85)); poly([[x0 - 1, y1 + 1.5, hh], [x1 + 1, y1 + 1.5, hh], [x1 + 1, b.y, hh + rh], [x0 - 1, b.y, hh + rh]], tint(roofC, 1.02));
+    g.strokeStyle = T.flat ? 'rgba(255,255,255,0.22)' : 'rgba(60,35,15,0.3)'; g.lineWidth = Math.max(0.6, Z() * 0.16); const n = Math.max(4, Math.round(T.w / 2.2)); for (let i = 1; i < n; i++) { const xx = lerp(x0, x1, i / n), a = P(xx, y1 + 1.5, hh), c = P(xx, b.y, hh + rh); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); } }
+}
+function bar(s, p) { const w = 46 * DPR, h = 6 * DPR; g.fillStyle = 'rgba(20,14,8,0.85)'; g.fillRect(s[0] - w / 2 - 2, s[1] - h - 2, w + 4, h + 4); g.fillStyle = '#e9b95c'; g.fillRect(s[0] - w / 2, s[1] - h, w * p, h); }
+function tag(s, str, a) { if (a <= 0) return; g.font = `800 ${13 * DPR}px "Alegreya Sans",sans-serif`; const w = g.measureText(str).width + 12 * DPR, h = 20 * DPR; g.globalAlpha = a; g.fillStyle = 'rgba(32,22,12,0.85)'; g.fillRect(s[0] - w / 2, s[1] - h, w, h); g.strokeStyle = '#e9b95c'; g.lineWidth = DPR; g.strokeRect(s[0] - w / 2, s[1] - h, w, h); g.fillStyle = '#f3e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(str, s[0], s[1] - h / 2); g.globalAlpha = 1; }
+function person(x, y, o) {
+  const s0 = P(x, y); if (!onScr(s0)) return; const z = Z(), hgt = (o.h || 5) * z * HZ, ph = o.ph || 0;
+  g.save(); g.translate(s0[0], s0[1]);
+  if (o.sel) { g.strokeStyle = '#ffe27a'; g.lineWidth = 2 * DPR; g.beginPath(); g.ellipse(0, 0, hgt * 0.5, hgt * 0.18, 0, 0, TAU); g.stroke(); }
+  g.fillStyle = 'rgba(15,20,8,0.35)'; g.beginPath(); g.ellipse(SHX * hgt * 0.35, SHY * hgt * 0.15, hgt * 0.32, hgt * 0.1, 0, 0, TAU); g.fill();
+  const sw = o.walk ? Math.sin(ph) * hgt * 0.12 : 0;
+  g.strokeStyle = '#3a2c20'; g.lineWidth = Math.max(1, hgt * 0.11); g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -hgt * 0.45); g.lineTo(-hgt * 0.06 + sw, 0); g.moveTo(0, -hgt * 0.45); g.lineTo(hgt * 0.06 - sw, 0); g.stroke();
+  g.fillStyle = o.col; g.beginPath(); g.ellipse(0, -hgt * 0.62, hgt * 0.15, hgt * 0.22, 0, 0, TAU); g.fill();
+  if (o.dress) { g.beginPath(); g.moveTo(-hgt * 0.17, -hgt * 0.15); g.lineTo(hgt * 0.17, -hgt * 0.15); g.lineTo(hgt * 0.1, -hgt * 0.6); g.lineTo(-hgt * 0.1, -hgt * 0.6); g.fill(); }
+  const arm = o.work ? Math.sin(G.t * 11 + ph) * 0.9 : (o.walk ? Math.sin(ph) * 0.4 : 0.1);
+  g.strokeStyle = o.col; g.lineWidth = Math.max(1, hgt * 0.08); g.beginPath(); g.moveTo(hgt * 0.08, -hgt * 0.75); g.lineTo(hgt * 0.08 + Math.sin(arm) * hgt * 0.28, -hgt * 0.75 + Math.cos(arm) * hgt * 0.28); g.stroke();
+  if (o.carry) { g.fillStyle = o.ct === 'w' ? '#8a5a32' : o.ct === 'c' ? '#f6f3ea' : '#e9c24a'; g.beginPath(); g.ellipse(-hgt * 0.2, -hgt * 0.6, hgt * 0.13, hgt * 0.18, 0.3, 0, TAU); g.fill(); }
+  g.fillStyle = '#b98159'; g.beginPath(); g.arc(0, -hgt * 0.92, hgt * 0.11, 0, TAU); g.fill();
+  if (!o.dress) { g.fillStyle = '#c9b27a'; g.beginPath(); g.ellipse(0, -hgt * 0.99, hgt * 0.2, hgt * 0.06, 0, 0, TAU); g.fill(); g.fillRect(-hgt * 0.08, -hgt * 1.1, hgt * 0.16, hgt * 0.1); }
+  g.restore();
+}
+function cow(x, y, seed) {
+  const s0 = P(x, y); if (!onScr(s0)) return; const z = Z() * 1.5, r = rng(seed), col = ['#7a4a2a', '#e8e0d0', '#3a2a22', '#a86a3a'][(r() * 4) | 0], dir = r() < 0.5 ? 1 : -1;
+  g.save(); g.translate(s0[0], s0[1]); g.scale(dir, 1); g.fillStyle = 'rgba(15,20,8,0.3)'; g.beginPath(); g.ellipse(-z * 0.8, z * 0.3, z * 2.6, z * 0.6, 0, 0, TAU); g.fill();
+  g.strokeStyle = tint(col, 0.65); g.lineWidth = z * 0.4; for (const lx of [-1.4, -1, 1, 1.4]) { g.beginPath(); g.moveTo(lx * z, -z * 1.6); g.lineTo(lx * z, 0); g.stroke(); }
+  g.fillStyle = col; g.beginPath(); g.ellipse(0, -z * 1.9, z * 2.0, z * 0.85, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(z * 2.1, -z * 1.5 + Math.sin(G.t * 1.5 + seed) * z * 0.3, z * 0.6, z * 0.45, 0.5, 0, TAU); g.fill(); g.restore();
+}
+function drawB(b) {
+  const T = BT[b.k], s0 = P(b.x, b.y); if (!onScr(s0, 300)) return; const prog = b.p / T.work, z = Z();
+  if (b.k === 'muelle') return;
+  if (['rancho', 'fonda', 'comisaria', 'desmotadora', 'casa', 'escuela', 'muni', 'epes', 'hospital', 'terminal'].includes(b.k)) {
+    house(b, T, Math.max(0.02, prog), b.k === 'casa' ? (b.wall || (b.wall = ['#e9e0cb', '#dcbd84', '#d9a58e', '#efe6d2', '#cfb48a'][(Math.random() * 5) | 0])) : T.wall, b.k === 'casa' ? (b.roof || (b.roof = Math.random() < 0.5 ? '#a9503a' : '#8e9aa1')) : T.roof);
+    if (b.k === 'comisaria' && b.done) flagPole(b.x - 18, b.y + 12, clamp((G.t - b.tDone) / 1.6));
+    if (b.k === 'desmotadora' && b.done) { box3(b.x + 18, b.y - 9, 1, 0, 3, 3, 0, T.h + 16, '#7d5a44'); for (let i = 0; i < 5; i++) { const a = (G.t * 0.5 + i / 5) % 1, s = P(b.x + 18 - a * 12, b.y - 9 + a * 6, T.h + 16 + a * 24); g.fillStyle = `rgba(225,222,212,${(1 - a) * 0.4})`; g.beginPath(); g.arc(s[0], s[1], (1.5 + a * 5) * z, 0, TAU); g.fill(); } }
+  } else if (b.k === 'corral') { g.strokeStyle = '#6b4a2a'; g.lineWidth = Math.max(1, z * 0.5); g.beginPath(); for (let i = 0; i <= 24 * Math.max(0.05, prog); i++) { const a = i / 24 * TAU, q = P(b.x + Math.cos(a) * 16, b.y + Math.sin(a) * 16, 2.2); i ? g.lineTo(...q) : g.moveTo(...q); } g.stroke(); if (b.done) for (let i = 0; i < 5; i++) cow(b.x + Math.cos(i * 1.3) * 8 + noise(G.t * 0.1 + i) * 4, b.y + Math.sin(i * 1.7) * 7, 40 + i); }
+  else if (b.k === 'pista') { /* drawn on the ground */ if (b.done && G.m === 9) plane(b); }
+  else if (b.k === 'coop') { const hh = T.h * clamp(prog / 0.8); for (const [dx, dy] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) { const a = P(b.x + dx, b.y + dy), c = P(b.x + dx * 0.6, b.y + dy * 0.6, hh * 0.8); g.strokeStyle = '#6a6e70'; g.lineWidth = Math.max(1, z * 0.6); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); } if (prog > 0.8) { const c = P(b.x, b.y, hh * 0.8 + 3), r = 5 * z; g.fillStyle = '#c9ccce'; g.fillRect(c[0] - r, c[1] - z * 6, r * 2, z * 6); g.fillStyle = '#e4e6e7'; g.beginPath(); g.ellipse(c[0], c[1] - z * 6, r, r * 0.45, 0, 0, TAU); g.fill(); } }
+  else if (b.k === 'fusion') { const a = P(b.x, b.y), top = P(b.x, b.y, 4 + 5 * prog); g.fillStyle = '#8f8a82'; g.fillRect(a[0] - z * 2.2, a[1] - z * 3.5, z * 4.4, z * 3.5); g.strokeStyle = '#4a3a30'; g.lineWidth = Math.max(1, z * 0.8); for (const dx of [-1.2, 0, 1.2]) { g.beginPath(); g.moveTo(a[0] + dx * z, a[1] - z * 3.5); g.lineTo(top[0] + dx * z * 0.6, top[1]); g.stroke(); g.beginPath(); g.arc(top[0] + dx * z * 0.6, top[1] - z * 0.7, z * 0.7, 0, TAU); g.stroke(); } }
+  else if (b.k === 'pileta' || b.k === 'parque') { const hw = T.w / 2, hd = T.d / 2; poly([[b.x - hw, b.y - hd], [b.x + hw, b.y - hd], [b.x + hw, b.y + hd], [b.x - hw, b.y + hd]], '#d9d2c0'); const pools = b.k === 'pileta' ? [[0, 0, hw - 4, hd - 4]] : [[-8, -4, 9, 6], [8, 2, 7, 5], [-4, 8, 4, 3]];
+    for (const [ox, oy, rx, ry] of pools) poly([[b.x + ox - rx, b.y + oy - ry], [b.x + ox - rx + 2 * rx * prog, b.y + oy - ry], [b.x + ox - rx + 2 * rx * prog, b.y + oy + ry], [b.x + ox - rx, b.y + oy + ry]], '#46a5cf');
+    if (b.k === 'parque' && b.done) { box3(b.x + 14, b.y - 8, 1, 0, 4, 4, 0, 12, '#e8e2d0', '#c8452c'); g.strokeStyle = '#f0a43a'; g.lineWidth = z * 1.4; g.beginPath(); for (let i = 0; i <= 12; i++) { const u = i / 12, q = P(b.x + 14 - u * 12 + Math.sin(u * 5) * 4, b.y - 8 + u * 8, 12 * (1 - u)); i ? g.lineTo(...q) : g.moveTo(...q); } g.stroke(); } }
+  else if (b.k === 'puente') { const ye = lerp(BRIDGE.y0, BRIDGE.y1, Math.max(0.03, prog)), h = 2.6; for (let y = BRIDGE.y0 + 12; y < ye - 2; y += 14) box3(BRIDGE.x, y, 0, 1, 3, 9, 0, h - 0.6, '#9a958c'); poly([[BRIDGE.x - 6, BRIDGE.y0 - 10, 0], [BRIDGE.x + 6, BRIDGE.y0 - 10, 0], [BRIDGE.x + 6, BRIDGE.y0, h], [BRIDGE.x - 6, BRIDGE.y0, h]], '#bdb8ac'); poly([[BRIDGE.x + 6, BRIDGE.y0, h - 1.6], [BRIDGE.x + 6, ye, h - 1.6], [BRIDGE.x + 6, ye, h], [BRIDGE.x + 6, BRIDGE.y0, h]], '#8a857c'); poly([[BRIDGE.x - 6, BRIDGE.y0, h], [BRIDGE.x + 6, BRIDGE.y0, h], [BRIDGE.x + 6, ye, h], [BRIDGE.x - 6, ye, h]], '#cdc8bc'); if (b.done) poly([[BRIDGE.x - 6, BRIDGE.y1, h], [BRIDGE.x + 6, BRIDGE.y1, h], [BRIDGE.x + 6, BRIDGE.y1 + 10, 0], [BRIDGE.x - 6, BRIDGE.y1 + 10, 0]], '#c9c4b8'); }
+  else if (b.k === 'costanera') { for (let n = 0; n < 12 * prog; n++) { const r = rDist(650 + n * 12, 900), q = northOf(r.i, 30), a = P(q[0], q[1]), c = P(q[0], q[1], 7); g.strokeStyle = '#2a2a2a'; g.lineWidth = Math.max(1, z * 0.35); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); g.fillStyle = '#fff3c8'; g.beginPath(); g.arc(c[0], c[1], z * 0.9, 0, TAU); g.fill(); } }
+  else if (b.k === 'cartelE' || b.k === 'cartelN') { box3(b.x, b.y, 1, 0, 64, 7, 0, 3 * Math.max(0.1, prog), '#8f8a82', '#a8a399'); if (prog > 0.4) { const base = P(b.x, b.y + 1, 3), sz = z * 10; g.font = `700 ${sz}px Cinzel,Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const gr = g.createLinearGradient(0, base[1] - sz, 0, base[1]); gr.addColorStop(0, '#f4f6f7'); gr.addColorStop(0.5, '#8f989d'); gr.addColorStop(1, '#e3e7e9'); g.globalAlpha = clamp((prog - 0.4) / 0.6); g.fillStyle = '#2a2e30'; g.fillText('EL COLORADO', base[0] + sz * 0.05, base[1] + sz * 0.04); g.fillStyle = gr; g.fillText('EL COLORADO', base[0], base[1]); g.globalAlpha = 1; }
+    if (b.k === 'cartelE' && b.done) { const a = P(b.x + 38, b.y - 4), top = P(b.x + 38, b.y - 4, 12); g.fillStyle = '#f2efe8'; g.beginPath(); g.moveTo(top[0] - z * 1.8, a[1] - z * 2); g.lineTo(top[0] + z * 1.8, a[1] - z * 2); g.lineTo(top[0] + z * 0.9, top[1]); g.lineTo(top[0] - z * 0.9, top[1]); g.fill(); g.fillStyle = '#c9a07a'; g.beginPath(); g.arc(top[0], top[1] - z * 0.8, z * 0.9, 0, TAU); g.fill(); } }
+  if (!b.done) bar(P(b.x, b.y, (T.h || 2) + 9), prog);
+  else tag(P(b.x, b.y, (T.h || 2) + 10), T.n, clamp((G.t - b.tDone) / 0.4) * (1 - clamp((G.t - b.tDone - 5) / 0.6)));
+}
+function flagPole(x, y, k) { const a = P(x, y), b2 = P(x, y, 26); g.strokeStyle = '#d9d2c0'; g.lineWidth = Math.max(1, Z() * 0.45); g.beginPath(); g.moveTo(...a); g.lineTo(...b2); g.stroke(); const fh = 4 * Z() * HZ, fw = 7 * Z(), top = P(x, y, lerp(3, 25, ease(k))); for (let i = 0; i < 3; i++) { g.fillStyle = i === 1 ? '#f4f2ec' : '#74acdf'; g.beginPath(); for (let s = 0; s <= 8; s++) { const u = s / 8; g.lineTo(top[0] + u * fw, top[1] + i * fh / 3 + Math.sin(G.t * 6 - u * 4) * fh * 0.12 * u); } for (let s = 8; s >= 0; s--) { const u = s / 8; g.lineTo(top[0] + u * fw, top[1] + (i + 1) * fh / 3 + Math.sin(G.t * 6 - u * 4) * fh * 0.12 * u); } g.fill(); } }
+function hull(x, y, hx, hy, L, Wd, hgt, col, deck) { const vx = -hy, vy = hx, p = (a, b) => [x + hx * a + vx * b, y + hy * a + vy * b], loc = [[L / 2, 0], [L / 2 - L * 0.22, Wd / 2], [-L / 2, Wd / 2 * 0.9], [-L / 2, -Wd / 2 * 0.9], [L / 2 - L * 0.22, -Wd / 2]].map(([a, b]) => p(a, b));
+  for (let i = 0; i < loc.length; i++) { const A = loc[i], B = loc[(i + 1) % loc.length], ex = B[0] - A[0], ey = B[1] - A[1], m = Math.hypot(ex, ey) || 1; let nx = ey / m, ny = -ex / m; if (nx * ((A[0] + B[0]) / 2 - x) + ny * ((A[1] + B[1]) / 2 - y) < 0) { nx = -nx; ny = -ny; } if (vis(nx, ny)) poly([[A[0], A[1], -0.3], [B[0], B[1], -0.3], [B[0], B[1], hgt], [A[0], A[1], hgt]], tint(col, lit(nx, ny) * 0.85)); }
+  poly(loc.map((q) => [q[0], q[1], hgt]), deck); }
+function steamer() { if (G.intro >= 1 && G.t > 12) return; const k = ease(clamp(G.intro)), i = Math.round(lerp(LANDI + 26, LANDI, k)), p = RIV[i], a = RIV[Math.max(0, i - 1)], b = RIV[Math.min(RIV.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = -(b[0] - a[0]) / m, hy = -(b[1] - a[1]) / m, z = Z();
+  shadowQ(p[0], p[1], hx, hy, 24, 8, 3, 0.22); hull(p[0], p[1], hx, hy, 24, 8, 2.2, '#5b3a22', '#8a6a48'); box3(p[0] - hx * 2, p[1] - hy * 2, hx, hy, 12, 5.6, 2.2, 6.4, '#efe6d2', '#c8452c'); box3(p[0] - hx * 12.8, p[1] - hy * 12.8, hx, hy, 2.6, 7.4, 0.2, 4.4, '#3a2616');
+  const c0 = P(p[0] + hx * 2.5, p[1] + hy * 2.5, 6.4), c1 = P(p[0] + hx * 2.5, p[1] + hy * 2.5, 15); g.strokeStyle = '#2a2420'; g.lineWidth = z * 1.3; g.beginPath(); g.moveTo(...c0); g.lineTo(...c1); g.stroke();
+  for (let n = 0; n < 7; n++) { const a2 = (G.t * 0.7 + n / 7) % 1, q = P(p[0] + hx * 2.5 - a2 * 16, p[1] + hy * 2.5 + a2 * 8, 15 + a2 * 14); g.fillStyle = `rgba(80,76,70,${(1 - a2) * 0.45})`; g.beginPath(); g.arc(q[0], q[1], z * (1.2 + a2 * 4.5), 0, TAU); g.fill(); } }
+function vehicle(x, y, hx, hy, kind, lift = 0) { const S = { bus37: [13, 5.2, 6.2, '#d6c48e'], car: [8.6, 4.2, 3.6, '#b8312c'], bus: [20, 5.6, 7.4, '#eef1f3'] }[kind]; const z = Z(); g.save(); g.translate(0, -lift * z * HZ);
+  shadowQ(x, y, hx, hy, S[0], S[1], 2.2); box3(x, y, hx, hy, S[0], S[1], 0.9, kind === 'car' ? S[2] * 0.55 : S[2], S[3]); if (kind === 'car') box3(x - hx, y - hy, hx, hy, S[0] * 0.5, S[1] * 0.9, S[2] * 0.55, S[2], '#9fb3c2', S[3]);
+  const vx = -hy, vy = hx; for (const sg of [1, -1]) if (vis(vx * sg, vy * sg)) for (const a of [S[0] * 0.32, -S[0] * 0.32]) { const w = P(x + hx * a + vx * sg * S[1] / 2, y + hy * a + vy * sg * S[1] / 2, 1.1); g.fillStyle = '#16140f'; g.beginPath(); g.ellipse(w[0], w[1], z * 1.25, z * 1.15, 0, 0, TAU); g.fill(); } g.restore(); }
+function along(pts, k) { let tot = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l; } let d = clamp(k) * tot, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; } const a = pts[i], b = pts[i + 1], u = d / (seg[i] || 1); return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), hx: (b[0] - a[0]) / (seg[i] || 1), hy: (b[1] - a[1]) / (seg[i] || 1) }; }
+function plane(b) { const k = (G.t * 0.12) % 1, xs = lerp(1000, 680, k), alt = Math.max(0, 30 * (1 - k * 2.2)), y = b.y, z = Z(); shadowQ(xs + SHX * alt, y + SHY * alt, -1, 0, 14, 2.6, 0.4); shadowQ(xs + SHX * alt + 1, y + SHY * alt, -1, 0, 2.9, 19, 0.4); box3(xs, y, -1, 0, 14, 2.6, alt + 1.2, alt + 3.8, '#f1efe8'); box3(xs + 1, y, -1, 0, 2.9, 19, alt + 3.2, alt + 3.8, '#e2ded2', '#c8452c'); }
+
+function ground() {
+  worldT(g);
+  const road = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const paved = G.m >= 10 ? '#8c8a84' : '#a78f66';
+  g.strokeStyle = 'rgba(214,160,118,0.35)'; g.lineWidth = 1.2; g.setLineDash([12, 26]); g.lineDashOffset = -G.t * 9; g.beginPath(); RIV.forEach((p, i) => i ? g.lineTo(p[0] + 3, p[1] - 3) : g.moveTo(p[0] + 3, p[1] - 3)); g.stroke(); g.lineDashOffset = -G.t * 7 + 9; g.beginPath(); RIV.forEach((p, i) => i ? g.lineTo(p[0] - 5, p[1] + 4) : g.moveTo(p[0] - 5, p[1] + 4)); g.stroke(); g.setLineDash([]);
+  for (const b of G.B) { const T = BT[b.k]; if (T.h > 0 || b.k === 'corral') { g.fillStyle = 'rgba(160,130,85,0.55)'; g.beginPath(); g.ellipse(b.x, b.y, T.w * 0.75 + 6, T.d * 0.75 + 6, 0, 0, TAU); g.fill(); } }
+  if (G.B.some((b) => b.k === 'rancho')) road([[PIER[0], PIER[1]], [560, 785], [640, 752]], 3.2, 'rgba(168,138,88,0.7)');
+  if (G.m >= 4) road([[436, Y_OLD], [704, Y_OLD]], 9, paved);
+  if (G.flags.mensura) { const k = clamp((G.t - G.flags.mensura) / 5), st = G.m >= 6;
+    for (let i = 0; i <= 7; i++) { if (st) road([[GX(i), Y_OLD], [GX(i), GY(0)]], GX(i) === X_SM ? 11 : 6, paved); else { g.strokeStyle = 'rgba(246,239,216,0.85)'; g.lineWidth = 0.9; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(GX(i), Y_OLD); g.lineTo(GX(i), lerp(Y_OLD, GY(0), k)); g.stroke(); g.setLineDash([]); } }
+    for (let j = 0; j <= 7; j++) { if (st) road([[GX(0), GY(j)], [GX(7), GY(j)]], 6, paved); else { g.strokeStyle = 'rgba(246,239,216,0.85)'; g.lineWidth = 0.9; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(GX(0), GY(j)); g.lineTo(lerp(GX(0), GX(7), k), GY(j)); g.stroke(); g.setLineDash([]); } }
+    if (st) { g.fillStyle = '#5f8a3e'; g.fillRect(590, 508, 38, 44); } }
+  if (G.m >= 7) { road([[X_RP1, BRIDGE.y1 + 260], [X_RP1, -300]], 10, paved); road([[X_SM, GY(0)], [JN.x, JN.y]], 9, paved); road([[JN.x, JN.y], [JN.x, -300]], 8, paved); road([[JN.x, JN.y], [1200, JN.y - 420]], 8, paved); }
+  if (G.m >= 10) road([[GX(7), 556], [X_RP1, 556]], 9, paved);
+  for (const b of G.B) { if (b.k === 'chacra') { const pr = b.p / BT.chacra.work; g.fillStyle = '#8a7a4a'; g.fillRect(b.x - 30, b.y - 23, 60 * pr, 46); for (let r = 0; r < 6; r++) { g.fillStyle = '#5e7a34'; g.fillRect(b.x - 28, b.y - 20 + r * 7.5, 56 * pr, 3); } if (b.done) { const rr = rng(b.x | 0); g.fillStyle = '#f6f3ea'; for (let n = 0; n < 90; n++) { g.beginPath(); g.arc(b.x - 28 + rr() * 56, b.y - 19 + ((rr() * 6) | 0) * 7.5 + 1.5, 1.2, 0, TAU); g.fill(); } } }
+    if (b.k === 'pista' && G.m <= 9) road([[b.x - 45 * (b.p / BT.pista.work), b.y], [b.x + 45, b.y]], 9, '#b8a070'); }
+  // the pier
+  const L0 = northOf(LANDI, 8); g.strokeStyle = '#6e4a2c'; g.lineWidth = 7; g.lineCap = 'butt'; g.beginPath(); g.moveTo(L0[0], L0[1]); g.lineTo(PIER[0], PIER[1]); g.stroke();
+  // construction site markers of the current mission
+  if (G.m < M.length) for (const [k, x, y] of (M[G.m].builds || [])) { if (G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)) continue; const r = Math.max(BT[k].w, BT[k].d) * 0.6 + 4; g.strokeStyle = `rgba(233,185,92,${0.5 + 0.4 * Math.sin(G.t * 4)})`; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(x, y, r, r, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+  for (let i = 0; i < 4; i++) { const cx = -200 + ((G.t * 9 + i * 400) % 1600), cy = 100 + i * 260; g.globalAlpha = 0.07; g.fillStyle = '#10180a'; g.beginPath(); g.ellipse(cx, cy, 120, 70, 0.4, 0, TAU); g.fill(); g.globalAlpha = 1; }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+function siteLabels() { if (G.m >= M.length) return; for (const [k, x, y] of (M[G.m].builds || [])) { if (G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)) continue; tag(P(x, y, 8), `Obra: ${BT[k].n}`, 0.9); } }
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a3a1c'; g.fillRect(0, 0, W, H);
+  worldT(g); g.drawImage(terrain, TER.min, TER.min, TER.size, TER.size); g.setTransform(1, 0, 0, 1, 0, 0);
+  ground(); steamer();
+  const items = []; const tl = toWorld(0, 0), br = toWorld(W, H), tr = toWorld(W, 0), bl = toWorld(0, H);
+  const xmin = Math.min(tl.x, br.x, tr.x, bl.x) - 30, xmax = Math.max(tl.x, br.x, tr.x, bl.x) + 30, ymin = Math.min(tl.y, br.y, tr.y, bl.y) - 30, ymax = Math.max(tl.y, br.y, tr.y, bl.y) + 60;
+  for (const t of TREES) if (t.x > xmin && t.x < xmax && t.y > ymin && t.y < ymax && !(t.fell && G.t - t.fell > 20)) items.push([dep(t.x, t.y), 0, t]);
+  for (const b of G.B) items.push([dep(b.x, b.y + BT[b.k].d * 0.5), 1, b]);
+  for (const v of G.V) items.push([dep(v.x, v.y), 2, v]);
+  if (G.m >= 5) { const k = (G.t * 0.06) % 1, q = along([[712, Y_OLD - 2.6], [430, Y_OLD - 2.6]], k); items.push([dep(q.x, q.y), 3, ['bus37', q]]); }
+  if (count('puente')) for (let i = 0; i < 3; i++) { const north = i % 2 === 0, u = (G.t * 0.05 + i * 0.33) % 1, q = along(north ? [[X_RP1 + 2.6, BRIDGE.y1 + 120], [X_RP1 + 2.6, 300]] : [[X_RP1 - 2.6, 300], [X_RP1 - 2.6, BRIDGE.y1 + 120]], u); const lift = q.y > BRIDGE.y0 - 10 && q.y < BRIDGE.y1 + 10 ? (q.y < BRIDGE.y0 ? (q.y - BRIDGE.y0 + 10) / 10 : q.y > BRIDGE.y1 ? (BRIDGE.y1 + 10 - q.y) / 10 : 1) * 2.6 : 0; items.push([dep(q.x, q.y) + (lift ? 200 : 0), 3, [G.m >= 12 && i === 2 ? 'bus' : 'car', q, lift]]); }
+  items.sort((a, b) => a[0] - b[0]);
+  for (const [, ty, o] of items) { if (ty === 0) drawTree(o); else if (ty === 1) drawB(o); else if (ty === 2) person(o.x, o.y, { col: o.col, dress: o.dress, ph: o.ph, walk: o.mv, work: o.work, carry: o.carry > 0, ct: o.ct, sel: G.sel.includes(o) }); else vehicle(o[1].x, o[1].y, o[1].hx, o[1].hy, o[0], o[2] || 0); }
+  // fog of war
+  worldT(g); g.imageSmoothingEnabled = true; g.globalAlpha = 0.86; g.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+  siteLabels();
+  for (const f of floats) { const s = P(f.x, f.y, 14 + f.t * 12); g.globalAlpha = 1 - f.t; g.font = `800 ${15 * DPR}px "Alegreya Sans",sans-serif`; g.textAlign = 'center'; g.fillStyle = f.r === 'w' ? '#e0b47a' : f.r === 'c' ? '#ffffff' : '#ffe27a'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * DPR; g.strokeText(`${f.s} ${RN[f.r]}`, s[0], s[1]); g.fillText(`${f.s} ${RN[f.r]}`, s[0], s[1]); g.globalAlpha = 1; }
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(236,222,190,0.22)'); gr.addColorStop(0.3, 'rgba(236,222,190,0)'); gr.addColorStop(1, 'rgba(40,20,5,0.18)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (G.mode === 'casa' && G.ghost) { const q = G.ghost; worldT(g); g.fillStyle = q.ok ? 'rgba(160,220,120,0.45)' : 'rgba(220,80,60,0.45)'; g.fillRect(q.x - 6, q.y - 5, 12, 10); g.setTransform(1, 0, 0, 1, 0, 0); }
+}
+const mini = $('mini'), mg = mini.getContext('2d');
+function drawMini() { const s = mini.width, k = s / 1300, ox = -(-100) * k, oy = -(-50) * k; mg.setTransform(1, 0, 0, 1, 0, 0); mg.fillStyle = '#111'; mg.fillRect(0, 0, s, s); mg.setTransform(k, 0, 0, k, ox, oy);
+  mg.drawImage(terrain, TER.min, TER.min, TER.size, TER.size); mg.globalAlpha = 0.85; mg.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); mg.globalAlpha = 1;
+  for (const b of G.B) { mg.fillStyle = b.done ? '#e9b95c' : '#a08050'; mg.fillRect(b.x - 8, b.y - 8, 16, 16); } mg.fillStyle = '#fff'; for (const v of G.V) mg.fillRect(v.x - 4, v.y - 4, 8, 8);
+  const vw = W / Z(); mg.strokeStyle = '#f6efd8'; mg.lineWidth = 10; mg.strokeRect(cam.x - vw / 2, cam.y - vw * 0.9, vw, vw * 1.8); }
+function hudTick() { $('yr').textContent = G.m < M.length ? M[G.m].y : '2026'; $('rw').textContent = Math.floor(G.res.w); $('rf').textContent = Math.floor(G.res.f); $('rc').textContent = Math.floor(G.res.c); $('rs').textContent = G.res.s; $('rp').textContent = `${G.V.length}/${popCap()}`; }
+
+// ====================== input: pan, pinch, tap ======================
+const ptrs = new Map(); let pan = null, pinch = null, downT = 0, moved = false;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) { pan = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; downT = performance.now(); moved = false; } else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; moved = true; } });
+cv.addEventListener('pointermove', (e) => { if (!ptrs.has(e.pointerId)) { if (G.mode === 'casa') { const w = toWorld(e.clientX * DPR, e.clientY * DPR); G.ghost = { ...w, ok: houseOK(w.x, w.y) }; } return; } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, 1.2, 14); return; }
+  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.hypot(dx, dy) > 8) moved = true; if (moved) { const z = cam.z, a = -dx / z, b = -dy / z / TILT; cam.x = clamp(pan.cx + a * CA + b * SA, -150, 1250); cam.y = clamp(pan.cy - a * SA + b * CA, -150, 1200); G.fly = null; } } });
+const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { if (!moved && performance.now() - downT < 450) tap(e.clientX * DPR, e.clientY * DPR); pan = null; } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', (e) => { e.preventDefault(); cam.z = clamp(cam.z * Math.exp(-e.deltaY * 0.0015), 1.2, 14); }, { passive: false });
+mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(), k = 1300 / r.width; cam.x = (e.clientX - r.left) * k - 100; cam.y = (e.clientY - r.top) * k - 50; G.fly = null; });
+function houseOK(x, y) { return y < 860 && y > 150 && x > 380 && x < 1000 && rDist(x, y).d > 45 && !G.B.some((b) => Math.abs(b.x - x) < BT[b.k].w / 2 + 7 && Math.abs(b.y - y) < BT[b.k].d / 2 + 7); }
+function tap(X, Y) {
+  if (AC && AC.state === 'suspended') AC.resume();
+  const w = toWorld(X, Y);
+  if (G.mode === 'casa') { if (!houseOK(w.x, w.y)) return toast('Ahí no: elegí un lugar libre lejos del río'); if (G.res.w < 25) return toast('Necesitás 25 de madera'); G.res.w -= 25; const b = addB('casa', w.x, w.y); assignBuild(b, 2); snd('build'); toast('Casa en obra'); G.mode = null; G.ghost = null; $('bHouse').classList.remove('on'); return; }
+  // pick a villager
+  let best = null, bd = 26 * DPR; for (const v of G.V) { const s = P(v.x, v.y, 2.5), d = Math.hypot(s[0] - X, s[1] - Y); if (d < bd) { bd = d; best = v; } }
+  if (best) { const i = G.sel.indexOf(best); if (i >= 0) G.sel.splice(i, 1); else G.sel.push(best); snd('pick'); toast(`${G.sel.length} poblador${G.sel.length === 1 ? '' : 'es'} elegido${G.sel.length === 1 ? '' : 's'}`); return; }
+  // pick a building or site
+  let bb = null; bd = 1e9; for (const b of G.B) { const T = BT[b.k], s = P(b.x, b.y, (T.h || 1) / 2), d = Math.hypot(s[0] - X, s[1] - Y), r = Math.max(T.w, T.d) * 0.5 * Z() + 10 * DPR; if (d < r && d < bd) { bd = d; bb = b; } }
+  const vs = selected();
+  if (bb) { if (!bb.done) { (vs.length ? vs : idleOrSel(3)).forEach((v) => { v.task = 'build'; v.tgt = bb; }); toast(`A construir: ${BT[bb.k].n}`); G.sel = []; return; }
+    if (BT[bb.k].farm) { if (!vs.length) return toast(`${BT[bb.k].n}: elegí pobladores y tocalo para cosechar`); vs.forEach((v) => { v.task = 'farm'; v.tgt = bb; v.carry = 0; }); toast(`A cosechar en ${BT[bb.k].n}`); G.sel = []; return; }
+    if (!vs.length) return toast(BT[bb.k].n); }
+  // pick a tree
+  let tt = null; bd = 30 * DPR; for (const t of treesNear(w.x, w.y, 30)) { const s = P(t.x, t.y, t.s * 7), d = Math.hypot(s[0] - X, s[1] - Y); if (d < bd) { bd = d; tt = t; } }
+  if (!tt) { const near = treesNear(w.x, w.y, 10); if (near.length) tt = near[0]; }
+  if (tt) { if (!vs.length) return toast('Elegí pobladores (o «Elegir todos») y tocá el árbol'); vs.forEach((v) => { v.task = 'chop'; v.tgt = tt; v.carry = 0; }); snd('chop'); toast('A talar'); G.sel = []; return; }
+  if (vs.length) { vs.forEach((v, i) => { v.task = 'move'; v.tx = w.x + (i % 3) * 4; v.ty = w.y + Math.floor(i / 3) * 4; }); G.sel = []; return; }
+}
+
+
+// ====================== CAMPAÑAS: provincia, región NEA y pueblos originarios ======================
+// Cada entrada se habilita cuando tenga historia y misiones cargadas (habilitado: true).
+// Coordenadas reales (latitud, longitud). Completá: historia, misiones (mismo formato que M) y mapa local.
+const FORMOSA = [[-62.305, -22.462], [-62.305, -24.093], [-62.156, -24.126], [-61.95, -24.208], [-61.726, -24.241], [-61.521, -24.439], [-61.352, -24.571], [-61.203, -24.62], [-61.054, -24.769], [-60.867, -24.917], [-60.681, -25.032], [-60.569, -25.081], [-60.419, -25.164], [-60.27, -25.328], [-60.158, -25.526], [-59.971, -25.625], [-59.747, -25.946], [-59.56, -26.176], [-59.41, -26.275], [-59.298, -26.341], [-59.074, -26.391], [-58.85, -26.406], [-58.7, -26.44], [-58.589, -26.481], [-58.477, -26.646], [-58.383, -26.778], [-58.253, -26.679], [-58.141, -26.514], [-58.029, -26.316], [-57.842, -26.053], [-57.655, -25.79], [-57.543, -25.592], [-57.506, -25.427], [-57.543, -25.328], [-57.655, -25.263], [-57.767, -25.13], [-57.917, -24.999], [-58.104, -24.933], [-58.328, -24.9], [-58.515, -24.867], [-58.663, -24.834], [-58.812, -24.769], [-58.925, -24.735], [-59.111, -24.636], [-59.336, -24.439], [-59.485, -24.307], [-59.672, -24.208], [-59.896, -24.043], [-60.12, -24.011], [-60.382, -23.912], [-60.643, -23.846], [-60.83, -23.78], [-61.017, -23.615], [-61.129, -23.516], [-61.277, -23.418], [-61.427, -23.286], [-61.614, -23.154], [-61.763, -22.99], [-61.913, -22.891], [-62.007, -22.758], [-62.099, -22.644], [-62.212, -22.496]];
+const CAMPANIAS = [
+  // Provincia de Formosa
+  { id: 'el-colorado', nombre: 'El Colorado', tipo: 'Pueblo', depto: 'Pirané', lat: -26.308, lon: -59.373, habilitado: true, nivel: 'fsa', lado: 'izq', resumen: 'Del Km 192 del río Bermejo a la Perla del Sur. 13 misiones, de 1904 a 2026.' },
+  { id: 'formosa', nombre: 'Ciudad de Formosa', tipo: 'Capital provincial', depto: 'Formosa', lat: -26.185, lon: -58.178, habilitado: false, nivel: 'fsa', lado: 'izq', historia: '', misiones: [] },
+  { id: 'clorinda', nombre: 'Clorinda', tipo: 'Ciudad', depto: 'Pilcomayo', lat: -25.285, lon: -57.719, habilitado: false, nivel: 'fsa', lado: 'abajo', historia: '', misiones: [] },
+  { id: 'pirane', nombre: 'Pirané', tipo: 'Ciudad', depto: 'Pirané', lat: -25.732, lon: -59.109, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
+  { id: 'laguna-blanca', nombre: 'Laguna Blanca', tipo: 'Ciudad', depto: 'Pilagás', lat: -25.127, lon: -58.249, habilitado: false, nivel: 'fsa', lado: 'abajo', historia: '', misiones: [] },
+  { id: 'las-lomitas', nombre: 'Las Lomitas', tipo: 'Ciudad', depto: 'Patiño', lat: -24.710, lon: -60.593, habilitado: false, nivel: 'fsa', lado: 'izq', historia: '', misiones: [] },
+  { id: 'ing-juarez', nombre: 'Ingeniero Guillermo N. Juárez', tipo: 'Ciudad', depto: 'Matacos', lat: -23.899, lon: -61.853, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
+  { id: 'mosconi', nombre: 'General Enrique Mosconi', tipo: 'Pueblo', depto: 'Ramón Lista', lat: -23.187, lon: -62.275, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
+  { id: 'provincia', nombre: 'Provincia de Formosa', tipo: 'Campaña provincial', depto: 'Toda la provincia', lat: -24.62, lon: -59.55, habilitado: false, nivel: 'fsa', esArea: true, lado: 'der', historia: '', misiones: [] },
+  // Pueblos originarios (zonas según el mapa «Provincia multiétnica y pluricultural»)
+  { id: 'wichi', nombre: 'Pueblo Wichí', tipo: 'Pueblo originario', depto: 'Oeste: Ramón Lista, Matacos y Bermejo', lat: -23.648, lon: -61.95, habilitado: false, nivel: 'pue', saberes: 'Chaguar, caraguatá, palo santo, cerámica, lana de oveja y semillas.', historia: '', misiones: [] },
+  { id: 'pilaga', nombre: 'Pueblo Pilagá', tipo: 'Pueblo originario', depto: 'Centro oeste y norte: Patiño y Bermejo', lat: -24.439, lon: -60.382, habilitado: false, nivel: 'pue', saberes: 'Artesanías con carandillo y lana en telar.', historia: '', misiones: [] },
+  { id: 'qom', nombre: 'Pueblo Qom (toba)', tipo: 'Pueblo originario', depto: 'Sur, norte, centro y oeste: Misión Tacaaglé, barrio Namqom en la capital y otras comunidades', lat: -24.97, lon: -58.82, lado: 'izq', habilitado: false, nivel: 'pue', saberes: 'Cestería de palma y totora, tejidos de lana en pretelar y telar.', historia: '', misiones: [] },
+  // Región NEA (capitales)
+  { id: 'nea-formosa', nombre: 'Formosa', tipo: 'Provincia del NEA', depto: 'Capital: Formosa (26.18° S · 58.18° O)', lat: -24.9, lon: -60.2, habilitado: true, nivel: 'nea', irA: 'fsa', resumen: 'Subregión chaqueña: llanura, parque chaqueño, algodón y ganadería. Sus pueblos, ciudades y pueblos originarios están en la pestaña Formosa.' },
+  { id: 'nea-chaco', nombre: 'Chaco', tipo: 'Provincia del NEA', depto: 'Capital: Resistencia (27.45° S · 58.99° O)', lat: -26.4, lon: -60.6, habilitado: false, nivel: 'nea', resumen: 'Subregión chaqueña: principal productora de algodón del país.', historia: '', misiones: [] },
+  { id: 'nea-corrientes', nombre: 'Corrientes', tipo: 'Provincia del NEA', depto: 'Capital: Corrientes (27.47° S · 58.83° O)', lat: -28.8, lon: -57.9, habilitado: false, nivel: 'nea', resumen: 'Subregión mesopotámica: esteros del Iberá, arroz, ganadería y forestación.', historia: '', misiones: [] },
+  { id: 'nea-misiones', nombre: 'Misiones', tipo: 'Provincia del NEA', depto: 'Capital: Posadas (27.37° S · 55.90° O)', lat: -26.9, lon: -54.65, habilitado: false, nivel: 'nea', lado: 'izq', resumen: 'Selva misionera, yerba mate, té y Cataratas del Iguazú.', historia: '', misiones: [] },
+];
+const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let mapaVista = 'fsa', mapaSel = 'el-colorado';
+const VISTAS = {
+  fsa: { lon0: -62.6, lon1: -57.4, lat0: -22.25, lat1: -27.05 },
+  pue: { lon0: -62.6, lon1: -57.4, lat0: -22.25, lat1: -27.05 },
+  nea: { lon0: -63.6, lon1: -53.4, lat0: -21.9, lat1: -30.9 },
+};
+const RIOS = {
+  pilcomayo: FORMOSA.slice(33).concat([FORMOSA[0]]),
+  bermejo: FORMOSA.slice(2, 25),
+  paraguay: FORMOSA.slice(24, 35),
+};
+function proj(v, lon, lat) { const k = Math.cos(25 * Math.PI / 180), w = (v.lon1 - v.lon0) * k, h = v.lat0 - v.lat1, sc = 1000 / Math.max(w, h); return [(lon - v.lon0) * k * sc, (v.lat0 - lat) * sc]; }
+function drawMapa() {
+  const v = VISTAS[mapaVista], k = Math.cos(25 * Math.PI / 180), sc = 1000 / Math.max((v.lon1 - v.lon0) * k, v.lat0 - v.lat1), W2 = (v.lon1 - v.lon0) * k * sc, H2 = (v.lat0 - v.lat1) * sc;
+  const pts = (arr) => arr.map(([lo, la]) => proj(v, lo, la).map((n) => n.toFixed(1)).join(',')).join(' ');
+  let h = `<rect x="0" y="0" width="${W2}" height="${H2}" fill="#2b3a1e"/>`;
+  // graticule
+  for (let lo = Math.ceil(v.lon0); lo <= v.lon1; lo++) { const a = proj(v, lo, v.lat0), b = proj(v, lo, v.lat1); h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.08)"/><text x="${a[0] + 3}" y="${a[1] + 14}" font-size="20" fill="rgba(255,255,255,.35)">${-lo}°O</text>`; }
+  for (let la = Math.ceil(-v.lat0); la <= -v.lat1; la++) { const a = proj(v, v.lon0, -la), b = proj(v, v.lon1, -la); h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.08)"/><text x="${a[0] + 3}" y="${a[1] - 3}" font-size="20" fill="rgba(255,255,255,.35)">${la}°S</text>`; }
+  const tr = proj(v, v.lon0, -23.44), tr2 = proj(v, v.lon1, -23.44); h += `<line x1="${tr[0]}" y1="${tr[1]}" x2="${tr2[0]}" y2="${tr2[1]}" stroke="rgba(233,185,92,.35)" stroke-dasharray="6 6"/><text x="${tr[0] + 4}" y="${tr[1] - 4}" font-size="20" fill="rgba(233,185,92,.6)">Trópico de Capricornio</text>`;
+  h += `<polygon points="${pts(FORMOSA)}" fill="${mapaVista === 'nea' ? '#a9653a' : '#b8754a'}" stroke="#e9b95c" stroke-width="2"/>`;
+  for (const [n, r] of Object.entries(RIOS)) h += `<polyline points="${pts(r)}" fill="none" stroke="#5ab0d8" stroke-width="${mapaVista === 'nea' ? 2 : 3.5}" stroke-linejoin="round"/>`;
+  if (mapaVista !== 'nea') {
+    const lab = (lo, la, t, rot) => { const p = proj(v, lo, la); return `<text x="${p[0]}" y="${p[1]}" font-size="26" font-style="italic" fill="#8fd0f0" transform="rotate(${rot} ${p[0]} ${p[1]})">${t}</text>`; };
+    h += lab(-61.6, -23.05, 'Río Pilcomayo', 38) + lab(-60.9, -25.1, 'Río Bermejo · Teuco', 36) + lab(-57.95, -26.55, 'Río Paraguay', -58);
+    h += `<text x="${proj(v, -59.6, -23.0)[0]}" y="${proj(v, -59.6, -23.0)[1]}" font-size="30" fill="rgba(243,230,196,.45)" font-weight="800">REPÚBLICA DEL PARAGUAY</text><text x="${proj(v, -62.0, -26.4)[0]}" y="${proj(v, -62.0, -26.4)[1]}" font-size="30" fill="rgba(243,230,196,.45)" font-weight="800">PROVINCIA DEL CHACO</text><text x="${proj(v, -62.55, -24.9)[0]}" y="${proj(v, -62.55, -24.9)[1]}" font-size="28" fill="rgba(243,230,196,.45)" font-weight="800" transform="rotate(-90 ${proj(v, -62.55, -24.9)[0]} ${proj(v, -62.55, -24.9)[1]})">SALTA</text>`;
+  } else {
+    const t = (lo, la, s) => { const p = proj(v, lo, la); return `<text x="${p[0]}" y="${p[1]}" font-size="34" fill="rgba(243,230,196,.5)" font-weight="800">${s}</text>`; };
+    h += t(-57.6, -23.4, 'PARAGUAY') + t(-55.2, -29.9, 'BRASIL') + t(-63.4, -29.9, 'SANTIAGO DEL ESTERO');
+  }
+  if (mapaVista !== 'nea') { const zonas = [['wichi', '#4caf50', -61.7, -23.7, 95], ['pilaga', '#f0a43a', -60.35, -24.45, 70], ['qom', '#46a5cf', -58.9, -25.75, 120]]; for (const [id, c, lo, la, r] of zonas) { const p = proj(v, lo, la); h += `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}" opacity="0.18"/>`; } }
+  // compass
+  h += `<g transform="translate(${W2 - 70},80) scale(1.8)"><circle r="26" fill="rgba(30,20,10,.85)" stroke="#e9b95c"/><path d="M0-20l7 20h-14z" fill="#c8452c"/><path d="M0 20l7-20h-14z" fill="#e9e0cb"/><text y="-30" text-anchor="middle" font-size="13" font-weight="800" fill="#f3e6c4">N</text></g>`;
+  for (const c of CAMPANIAS.filter((c) => c.nivel === mapaVista || (mapaVista === 'fsa' && c.nivel === 'pue'))) {
+    const p = proj(v, c.lon, c.lat), col = c.tipo.startsWith('Pueblo originario') ? ({ wichi: '#4caf50', pilaga: '#f0a43a', qom: '#46a5cf' })[c.id] : c.habilitado ? '#e9b95c' : '#c9b48a';
+    const r = c.esArea || c.nivel === 'nea' ? 22 : c.tipo.includes('Capital') ? 18 : 15, left = c.lado === 'izq' || (c.lado !== 'der' && c.lado !== 'abajo' && p[0] > W2 * 0.62);
+    h += `<g class="pin ${c.habilitado ? '' : 'lockd'} ${mapaSel === c.id ? 'sel' : ''}" data-id="${c.id}"><circle cx="${p[0]}" cy="${p[1]}" r="${r + 14}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" stroke="#2a1a08" stroke-width="2"/>${c.habilitado ? '' : `<rect x="${p[0] - 6}" y="${p[1] - 1}" width="12" height="9" fill="#2a1a08"/><path d="M${p[0] - 4} ${p[1] - 1}v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#2a1a08" stroke-width="2.2"/>`}<text x="${c.lado === 'abajo' ? p[0] : p[0] + (left ? -r - 6 : r + 6)}" y="${c.lado === 'abajo' ? p[1] + r + 30 : p[1] + 10}" text-anchor="${c.lado === 'abajo' ? 'middle' : left ? 'end' : 'start'}">${escH(c.nombre)}</text></g>`;
+  }
+  const svg = $('mapsvg'); svg.setAttribute('viewBox', `-10 -10 ${W2 + 20} ${H2 + 20}`); svg.innerHTML = h;
+  document.querySelectorAll('#mapa .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === mapaVista));
+  infoMapa();
+}
+function infoMapa() {
+  const c = CAMPANIAS.find((x) => x.id === mapaSel && (x.nivel === mapaVista || (mapaVista === 'fsa' && x.nivel === 'pue'))) || CAMPANIAS.find((x) => x.nivel === mapaVista);
+  if (!c) return; mapaSel = c.id;
+  const coord = `${Math.abs(c.lat).toFixed(2)}° S · ${Math.abs(c.lon).toFixed(2)}° O`;
+  $('mapinfo').innerHTML = `<div class="tipo">${escH(c.tipo)} · ${escH(c.depto)}</div><h3 class="disp">${escH(c.nombre)} ${c.habilitado ? '<span class="open">Disponible</span>' : '<span class="lock">Bloqueado</span>'}</h3>
+    <p>${escH(c.resumen || '')}${c.saberes ? ` <b>Saberes:</b> ${escH(c.saberes)}` : ''}</p>
+    <p style="color:var(--dim);font-size:14px">${coord}${c.habilitado ? '' : ' · Se habilita cuando tenga cargada su historia, sus misiones y su mapa.'}</p>
+    ${c.habilitado ? `<button class="go" id="bJugarCamp">${c.irA ? 'Ver la provincia' : 'Jugar ' + escH(c.nombre)}</button>` : ''}`;
+  const bj = $('bJugarCamp'); if (bj) bj.onclick = () => { if (c.irA) { mapaVista = c.irA; mapaSel = 'el-colorado'; drawMapa(); return; } $('mapa').classList.remove('on'); if (c.id === 'el-colorado') { if (!G.flags.started) newGame(); renderMission(); } };
+}
+$('mapsvg').addEventListener('click', (e) => { const g2 = e.target.closest('.pin'); if (!g2) return; mapaSel = g2.dataset.id; snd('pick'); drawMapa(); });
+document.querySelectorAll('#mapa .tabs button').forEach((b) => b.onclick = () => { mapaVista = b.dataset.v; mapaSel = ''; drawMapa(); });
+$('bMenu').onclick = () => { $('mapa').classList.remove('on'); $('intro').classList.add('on'); };
+function abrirMapa() { $('mapa').classList.add('on'); drawMapa(); }
+
+// ====================== save, start, loop ======================
+function save() { try { localStorage.setItem('ec-cronica-1', JSON.stringify({ m: G.m, res: G.res, flags: G.flags, t: G.t, fallen: G.fallen, B: G.B.map((b) => [b.k, b.x, b.y, b.p, b.done]), V: G.V.map((v) => [v.x, v.y]), cam: [cam.x, cam.y, cam.z] })); } catch (e) { } }
+function load() { try { const s = JSON.parse(localStorage.getItem('ec-cronica-1')); if (!s) return false; G = fresh(); Object.assign(G, { m: s.m, res: s.res, flags: s.flags, t: s.t, intro: 1, fallen: [] }); fogReset();
+  for (const id of s.fallen) { const t = TREES[id]; if (t) { t.fell = 0.001; G.fallen.push(id); } }
+  for (const [k, x, y, p, done] of s.B) { const b = { k, x, y, p, done, t0: 0, tDone: -99 }; G.B.push(b); revealAt(x, y, done ? 130 : 90); }
+  for (const [x, y] of s.V) { addV(x, y).task = 'idle'; revealAt(x, y, 60); } revealAt(PIER[0], PIER[1], 150); [cam.x, cam.y, cam.z] = s.cam; return true; } catch (e) { return false; } }
+function newGame() { TREES.forEach((t) => { t.fell = 0; t.wood = 25; }); G = fresh(); fogReset(); addB('muelle', PIER[0], PIER[1], true); revealAt(PIER[0], PIER[1], 150); cam.x = 470; cam.y = 790; cam.z = 3.6; G.flags.started = 1; renderMission(); }
+try { if (localStorage.getItem('ec-cronica-1')) $('bCont').style.display = 'block'; } catch (e) { }
+$('bMulti').onclick = () => { $('multi').classList.add('on'); snd('pick'); };
+$('bMultiOk').onclick = () => $('multi').classList.remove('on');
+G = fresh(); fogReset(); revealAt(PIER[0], PIER[1], 150);
+$('bStart').onclick = () => { $('intro').classList.remove('on'); G.flags.started = 0; abrirMapa(); snd('pick'); };
+$('bCont').onclick = () => { $('intro').classList.remove('on'); if (!load()) newGame(); renderMission(); snd('pick'); };
+
+// ====================== intro: video, freeze on the title, 3D panorama, install ======================
+{
+  const vid = $('introVid'), img = $('introImg'), pano = $('pano'); let frozen = false, tilt = { x: 0, y: 0 }, t0 = performance.now();
+  const freeze = () => { if (frozen) return; frozen = true; img.style.opacity = 1; vid.pause(); $('bSkip').style.display = 'none'; };
+  vid.addEventListener('ended', freeze); vid.addEventListener('error', freeze);
+  vid.play().catch(() => { });
+  $('bSkip').onclick = () => { try { vid.currentTime = Math.max(0, vid.duration - 0.05); } catch (e) { } freeze(); };
+  $('bSound').onclick = () => { vid.muted = !vid.muted; $('bSound').textContent = vid.muted ? 'Activar sonido' : 'Silenciar'; if (!frozen) vid.play().catch(() => { }); };
+  addEventListener('pointermove', (e) => { if (!$('intro').classList.contains('on')) return; tilt.x = (e.clientX / innerWidth - 0.5); tilt.y = (e.clientY / innerHeight - 0.5); });
+  addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; tilt.x = clamp(e.gamma / 40, -0.5, 0.5); tilt.y = clamp((e.beta - 45) / 60, -0.5, 0.5); });
+  const dc = $('dust'), dg = dc.getContext('2d'), motes = Array.from({ length: 70 }, (_, i) => ({ x: hash(i), y: hash(i + 99), z: 0.3 + hash(i + 7) * 0.7, s: hash(i + 3) }));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function introLoop(now) {
+    requestAnimationFrame(introLoop); if (!$('intro').classList.contains('on')) return;
+    const t = (now - t0) / 1000;
+    // after the freeze the frozen title frame turns slowly like a panorama, and follows the hand or the phone
+    const sway = frozen && !reduce ? Math.sin(t * 0.22) : 0, swayY = frozen && !reduce ? Math.sin(t * 0.15 + 1) : 0;
+    const ry = sway * 4 + tilt.x * 6, rx = -swayY * 1.5 - tilt.y * 3, tx = -sway * 1.5, sc = frozen ? 1.0 + 0.02 * Math.sin(t * 0.3) : 1.0;
+    pano.style.transform = reduce ? 'none' : `translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${sc})`;
+    const w = dc.clientWidth, h = dc.clientHeight; if (dc.width !== w) { dc.width = w; dc.height = h; }
+    dg.clearRect(0, 0, w, h); if (reduce) return;
+    for (const m of motes) { const x = ((m.x + t * 0.012 * m.z + tilt.x * 0.04 * m.z) % 1 + 1) % 1 * w, y = ((m.y - t * 0.02 * m.z) % 1 + 1) % 1 * h, a = 0.25 + 0.5 * Math.abs(Math.sin(t * 1.5 + m.s * 9));
+      dg.fillStyle = `rgba(255,214,140,${a * m.z})`; dg.beginPath(); dg.arc(x, y, 1 + m.z * 2.2, 0, TAU); dg.fill(); }
+  }
+  requestAnimationFrame(introLoop);
+  // install as an app (offline)
+  let deferred = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('bInstall').style.display = 'block'; });
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('bOffline').onclick = () => { snd('pick'); if (standalone) { $('offTxt').textContent = 'Ya estás jugando desde la app instalada: el juego funciona sin conexión.'; } $('offline').classList.add('on'); };
+  $('bInstall').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) { } deferred = null; $('bInstall').style.display = 'none'; $('offline').classList.remove('on'); };
+  $('bOffOk').onclick = () => $('offline').classList.remove('on');
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+
+let last = performance.now(), saveT = 0, uiT = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!$('fact').classList.contains('on') && !$('intro').classList.contains('on')) step(dt); }
+  for (let i = floats.length - 1; i >= 0; i--) { floats[i].t += dt / 1.2; if (floats[i].t >= 1) floats.splice(i, 1); }
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  draw(); uiT += dt; if (uiT > 0.25) { uiT = 0; hudTick(); drawMini(); if (!$('fact').classList.contains('on')) renderMissionIfChanged(); }
+  saveT += dt; if (saveT > 10 && G.flags.started) { saveT = 0; save(); }
+  requestAnimationFrame(loop);
+}
+let lastSig = ''; function goalTxt(gl) { return gl[gl.length - 1] + (gl[0] === 'bld' && gl[2] > 1 ? ` (${count(gl[1])}/${gl[2]})` : '') + (gl[0] === 'res' ? ` (${Math.min(gl[2], Math.floor(G.res[gl[1]]))}/${gl[2]})` : '') + (gl[0] === 'pop' ? ` (${G.V.length}/${gl[1]})` : ''); }
+function renderMissionIfChanged() { if (!G.flags.started) return; const m = M[G.m];
+  const sig = G.m + '|' + minimized + '|' + (m ? (m.builds || []).map(([k, x, y]) => G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)).join() + (m.actions || []).map(([k]) => !!G.flags[k]).join() : '');
+  if (sig !== lastSig) { lastSig = sig; renderMission(); return; }
+  if (!m) return; const lis = $('mission').querySelectorAll('li'); m.goals.forEach((gl, i) => { if (!lis[i]) return; lis[i].className = goalOK(gl) ? 'ok' : ''; const t = goalTxt(gl); if (lis[i].textContent !== t) lis[i].textContent = t; });
+  $('mission').querySelectorAll('.bb').forEach((bt) => { const c = bt.dataset.b !== undefined ? m.builds[+bt.dataset.b][3] : m.actions[+bt.dataset.a][2]; bt.disabled = !afford(c); }); }
+requestAnimationFrame(loop);
+// for automated checks
+window.__G = () => G; window.__cam = cam; window.__T = { addB, addV, BT, M, count };
+}
+</script>
+</body>
+</html>

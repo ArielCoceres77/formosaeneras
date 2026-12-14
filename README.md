@@ -1,0 +1,13 @@
+# Formosa en Eras
+
+**Del pueblo a la ciudad.** Juego educativo de estrategia en tiempo real, estilo Age of Empires, con la historia de los pueblos y ciudades de Formosa y el NEA.
+
+DIA · Didáctica con IA · Aprendé jugando — Ariel Cóceres, El Colorado, Formosa.
+
+## Modos
+- **Modo historia:** mapa de la provincia, la región NEA y los pueblos originarios (Qom, Wichí, Pilagá). Hoy se juega **El Colorado** (13 misiones, de 1904 a 2026). Los demás lugares están cargados en su posición real y se habilitan al completar su ficha en `CAMPANIAS` (`index.html`).
+- **Modo multijugador:** próximamente.
+- **Jugar sin internet:** se instala como app (PWA) y funciona sin conexión.
+
+## Publicar
+Settings › Pages › Deploy from a branch › `main` / `(root)`.

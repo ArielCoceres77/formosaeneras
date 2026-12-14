@@ -1,0 +1,18 @@
+// Formosa en Eras: guarda el juego para jugar sin internet.
+const CACHE = 'formosa-en-eras-v1';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'intro.mp4', 'poster.jpg', 'portada.jpg',
+  'fonts/cinzel-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-500-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
+  'icons/icon-192.png', 'icons/icon-512.png'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const range = e.request.headers.get('range');
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(async (hit) => {
+    if (hit && range && hit.headers.get('content-type')?.startsWith('video')) {   // the intro video asks for byte ranges
+      const buf = await hit.arrayBuffer(), m = /bytes=(\d+)-(\d*)/.exec(range), start = +m[1], end = m[2] ? +m[2] : buf.byteLength - 1;
+      return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': end - start + 1 } });
+    }
+    return hit || fetch(e.request).then((r) => { if (r.ok && new URL(e.request.url).origin === location.origin) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); } return r; }).catch(() => caches.match('index.html'));
+  }));
+});
