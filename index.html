@@ -81,6 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="bHouse">Casa</button>
     <button id="bTrain">+ Poblador</button>
     <button id="bMapa">Mapa</button>
+    <button id="bLite" title="Menos detalle para que ande en computadoras lentas">Liviano</button>
   </div>
 </div>
 
@@ -101,12 +102,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 #intro{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#140d06;overflow:auto}
 #intro.on{display:flex}
-#stage{position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;perspective:900px;overflow:hidden;flex:none;background:#140d06}
-#stage .pano{position:absolute;inset:-7%;transform-origin:50% 40%;transform-style:preserve-3d;will-change:transform}
+#stage{position:relative;width:min(100%,760px,80vh);margin:12px auto 0;border-radius:14px;border:1px solid rgba(233,185,92,.5);aspect-ratio:16/9;perspective:900px;overflow:hidden;flex:none;background:#140d06}
+#stage .pano{position:absolute;inset:-7%;transform-origin:50% 21%;transform-style:preserve-3d;will-change:transform}
 #introVid,#introImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #introImg{opacity:0;transition:opacity .4s}
 #dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-@media(max-width:600px){#stage{aspect-ratio:16/10}#stage .pano{inset:-3%}}
+@media(max-width:600px){#stage{aspect-ratio:16/10;width:min(100%,70vh);margin-top:0;border-radius:0;border:0}#stage .pano{inset:-3%}}
 #stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,13,6,0) 70%,#140d06);pointer-events:none}
 .vbtn{position:absolute;bottom:10px;background:rgba(30,20,10,.8);border:1px solid var(--gold);border-radius:20px;padding:6px 12px;font-weight:800;font-size:14px;min-height:36px;z-index:2}
 #bSound{left:10px}#bSkip{right:10px}
@@ -114,7 +115,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menuwrap .tag{color:var(--gold);font-weight:800;font-size:14px;text-align:center;margin:4px 0 0}
 .menu{display:grid;gap:10px;margin-top:12px}
 .menu button{min-height:58px;border-radius:12px;border:1px solid var(--gold);font-weight:800;font-size:18px;text-align:left;padding:8px 16px;background:#2a1c0e;transform:translateY(12px);opacity:0;animation:up .6s forwards}
-.menu button:nth-child(2){animation-delay:.08s}.menu button:nth-child(3){animation-delay:.16s}.menu button:nth-child(4){animation-delay:.24s}
+.menu button:nth-child(2){animation-delay:.08s}.menu button:nth-child(5){animation-delay:.32s}.menu button:nth-child(3){animation-delay:.16s}.menu button:nth-child(4){animation-delay:.24s}
 @keyframes up{to{transform:none;opacity:1}}
 .menu button small{display:block;font-weight:500;font-size:14px;color:var(--dim)}
 .menu button.main{background:var(--gold);color:#2a1a08}.menu button.main small{color:#5a3e14}
@@ -130,6 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button id="bCont" style="display:none">Continuar partida<small>Seguí la última partida guardada</small></button>
       <button id="bMulti">Modo multijugador<small>Próximamente</small></button>
       <button id="bOffline">Jugar sin internet<small>Instalá el juego en tu celular o compu</small></button>
+      <button id="bLiteM">Modo liviano: <span class="liteS">no</span><small>Menos detalle para computadoras lentas. Se activa solo si el juego va lento.</small></button>
     </div>
     <p class="help">Tocá un poblador (o «Todos») y después un árbol, un corral o una obra. Arrastrá para mover el mapa y pellizcá para acercar.</p>
   </div>
@@ -166,6 +168,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #mapa header{padding:max(10px,env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#2a1c0e;border-bottom:1px solid var(--gold)}
 #mapa header h2{margin:0;font-size:20px;flex:1 1 auto}
 .tabs{display:flex;gap:6px}
+#mapa .volver{min-height:44px;background:var(--gold);color:#2a1a08;border:1px solid var(--gold);border-radius:10px;padding:4px 14px;font-weight:800;font-size:16px}
 .tabs button{background:#3a2a16;border:1px solid var(--gold);border-radius:8px;min-height:40px;padding:4px 12px;font-weight:800}
 .tabs button.on{background:var(--gold);color:#2a1a08}
 #mapsvg{flex:1;width:100%;min-height:0;touch-action:manipulation}
@@ -180,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pin.lockd circle{fill:#7a6a52}.pin.sel circle{stroke:#fff;stroke-width:3}
 </style>
 <div id="mapa">
-  <header><h2 class="disp">Modo historia</h2><button id="bMenu" class="bb" style="min-height:40px">Menú</button><div class="tabs"><button data-v="nea">Región NEA</button><button data-v="fsa" class="on">Formosa</button><button data-v="pue">Pueblos originarios</button></div></header>
+  <header><h2 class="disp">Modo historia</h2><button id="bVolver" class="bb volver" style="display:none">◀ Regresar al juego</button><button id="bMenu" class="bb" style="min-height:40px">Menú</button><div class="tabs"><button data-v="nea">Región NEA</button><button data-v="fsa" class="on">Formosa</button><button data-v="pue">Pueblos originarios</button></div></header>
   <svg id="mapsvg" preserveAspectRatio="xMidYMid meet"></svg>
   <div id="mapinfo"></div>
 </div>
@@ -201,7 +204,9 @@ const prX = (x, y) => x * CA - y * SA, prY = (x, y) => (x * SA + y * CA) * TILT,
 const cv = $('cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const cam = { x: 470, y: 790, z: 6 };
-function resize() { DPR = Math.min(1.6, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
+// quality: 'liviano' draws fewer details at a lower resolution and 30 frames per second, for slow computers
+let LITE = false, liteSet = null; try { liteSet = localStorage.getItem('fe-liviano'); LITE = liteSet === '1'; } catch (e) { }
+function resize() { DPR = LITE ? Math.min(0.7, (devicePixelRatio || 1) * 0.6) : Math.min(1.6, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
 addEventListener('resize', resize); resize();
 const Z = () => cam.z * DPR;
 function P(x, y, h = 0) { const z = Z(); return [W / 2 + (prX(x, y) - prX(cam.x, cam.y)) * z, H * 0.46 + (prY(x, y) - prY(cam.x, cam.y)) * z - h * z * HZ]; }
@@ -446,9 +451,11 @@ function showWin() {
 }
 
 // ====================== drawing ======================
+const TC = [['#3b5622', '#52722e', '#76964a'], ['#435c24', '#5e7a30', '#8aa250'], ['#3e5a2a', '#557a3a', '#7d9c58'], ['#4a5a22', '#6a7a2e', '#97a050']];
 function drawTree(t) {
   const s0 = P(t.x, t.y); if (!onScr(s0)) return; const z = Z(), sz = t.s * 6 * z;
   const f = t.fell ? clamp((G.t - t.fell) / 0.6) : 0; if (f >= 1) { if (G.t - t.fell < 20) { g.fillStyle = '#6a4a2e'; g.beginPath(); g.ellipse(s0[0], s0[1], sz * 0.14, sz * 0.07, 0, 0, TAU); g.fill(); } return; }
+  if (LITE && !f) { const C = TC[t.hue]; g.fillStyle = t.palm ? '#6a8a36' : C[0]; g.beginPath(); g.arc(s0[0], s0[1] - sz * 1.15, sz * (t.palm ? 0.7 : 0.85), 0, TAU); g.fill(); if (sz > 5) { g.fillStyle = C[1]; g.beginPath(); g.arc(s0[0] + sz * 0.2, s0[1] - sz * 1.4, sz * 0.45, 0, TAU); g.fill(); } return; }
   g.save(); g.translate(s0[0], s0[1]);
   g.fillStyle = 'rgba(18,28,10,0.3)'; g.beginPath(); g.ellipse(SHX * sz * 0.9, SHY * sz * 0.35, sz * 0.95, sz * 0.36, 0, 0, TAU); g.fill();
   g.rotate(f * f * 1.45 + Math.sin(G.t * 1.3 + t.seed * 9) * 0.03); g.globalAlpha = 1 - f * 0.6;
@@ -558,10 +565,11 @@ function ground() {
   const L0 = northOf(LANDI, 8); g.strokeStyle = '#6e4a2c'; g.lineWidth = 7; g.lineCap = 'butt'; g.beginPath(); g.moveTo(L0[0], L0[1]); g.lineTo(PIER[0], PIER[1]); g.stroke();
   // construction site markers of the current mission
   if (G.m < M.length) for (const [k, x, y] of (M[G.m].builds || [])) { if (G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)) continue; const r = Math.max(BT[k].w, BT[k].d) * 0.6 + 4; g.strokeStyle = `rgba(233,185,92,${0.5 + 0.4 * Math.sin(G.t * 4)})`; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(x, y, r, r, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
-  for (let i = 0; i < 4; i++) { const cx = -200 + ((G.t * 9 + i * 400) % 1600), cy = 100 + i * 260; g.globalAlpha = 0.07; g.fillStyle = '#10180a'; g.beginPath(); g.ellipse(cx, cy, 120, 70, 0.4, 0, TAU); g.fill(); g.globalAlpha = 1; }
+  if (!LITE) for (let i = 0; i < 4; i++) { const cx = -200 + ((G.t * 9 + i * 400) % 1600), cy = 100 + i * 260; g.globalAlpha = 0.07; g.fillStyle = '#10180a'; g.beginPath(); g.ellipse(cx, cy, 120, 70, 0.4, 0, TAU); g.fill(); g.globalAlpha = 1; }
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
 function siteLabels() { if (G.m >= M.length) return; for (const [k, x, y] of (M[G.m].builds || [])) { if (G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)) continue; tag(P(x, y, 8), `Obra: ${BT[k].n}`, 0.9); } }
+let skyG = null;
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a3a1c'; g.fillRect(0, 0, W, H);
   worldT(g); g.drawImage(terrain, TER.min, TER.min, TER.size, TER.size); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -576,10 +584,10 @@ function draw() {
   items.sort((a, b) => a[0] - b[0]);
   for (const [, ty, o] of items) { if (ty === 0) drawTree(o); else if (ty === 1) drawB(o); else if (ty === 2) person(o.x, o.y, { col: o.col, dress: o.dress, ph: o.ph, walk: o.mv, work: o.work, carry: o.carry > 0, ct: o.ct, sel: G.sel.includes(o) }); else vehicle(o[1].x, o[1].y, o[1].hx, o[1].hy, o[0], o[2] || 0); }
   // fog of war
-  worldT(g); g.imageSmoothingEnabled = true; g.globalAlpha = 0.86; g.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+  worldT(g); g.imageSmoothingEnabled = !LITE; g.globalAlpha = 0.86; g.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
   siteLabels();
   for (const f of floats) { const s = P(f.x, f.y, 14 + f.t * 12); g.globalAlpha = 1 - f.t; g.font = `800 ${15 * DPR}px "Alegreya Sans",sans-serif`; g.textAlign = 'center'; g.fillStyle = f.r === 'w' ? '#e0b47a' : f.r === 'c' ? '#ffffff' : '#ffe27a'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * DPR; g.strokeText(`${f.s} ${RN[f.r]}`, s[0], s[1]); g.fillText(`${f.s} ${RN[f.r]}`, s[0], s[1]); g.globalAlpha = 1; }
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(236,222,190,0.22)'); gr.addColorStop(0.3, 'rgba(236,222,190,0)'); gr.addColorStop(1, 'rgba(40,20,5,0.18)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (!skyG || skyG.h !== H) { skyG = g.createLinearGradient(0, 0, 0, H); skyG.h = H; skyG.addColorStop(0, 'rgba(236,222,190,0.22)'); skyG.addColorStop(0.3, 'rgba(236,222,190,0)'); skyG.addColorStop(1, 'rgba(40,20,5,0.18)'); } g.fillStyle = skyG; g.fillRect(0, 0, W, H);
   if (G.mode === 'casa' && G.ghost) { const q = G.ghost; worldT(g); g.fillStyle = q.ok ? 'rgba(160,220,120,0.45)' : 'rgba(220,80,60,0.45)'; g.fillRect(q.x - 6, q.y - 5, 12, 10); g.setTransform(1, 0, 0, 1, 0, 0); }
 }
 const mini = $('mini'), mg = mini.getContext('2d');
@@ -701,8 +709,9 @@ function infoMapa() {
 }
 $('mapsvg').addEventListener('click', (e) => { const g2 = e.target.closest('.pin'); if (!g2) return; mapaSel = g2.dataset.id; snd('pick'); drawMapa(); });
 document.querySelectorAll('#mapa .tabs button').forEach((b) => b.onclick = () => { mapaVista = b.dataset.v; mapaSel = ''; drawMapa(); });
-$('bMenu').onclick = () => { $('mapa').classList.remove('on'); $('intro').classList.add('on'); };
-function abrirMapa() { $('mapa').classList.add('on'); drawMapa(); }
+$('bMenu').onclick = () => { $('mapa').classList.remove('on'); $('intro').classList.add('on'); if (G.flags.started) $('bCont').style.display = 'block'; };
+$('bVolver').onclick = () => { $('mapa').classList.remove('on'); renderMission(); snd('pick'); };
+function abrirMapa() { $('bVolver').style.display = G.flags.started ? '' : 'none'; $('mapa').classList.add('on'); drawMapa(); }
 
 // ====================== save, start, loop ======================
 function save() { try { localStorage.setItem('ec-cronica-1', JSON.stringify({ m: G.m, res: G.res, flags: G.flags, t: G.t, fallen: G.fallen, B: G.B.map((b) => [b.k, b.x, b.y, b.p, b.done]), V: G.V.map((v) => [v.x, v.y]), cam: [cam.x, cam.y, cam.z] })); } catch (e) { } }
@@ -715,13 +724,13 @@ try { if (localStorage.getItem('ec-cronica-1')) $('bCont').style.display = 'bloc
 $('bMulti').onclick = () => { $('multi').classList.add('on'); snd('pick'); };
 $('bMultiOk').onclick = () => $('multi').classList.remove('on');
 G = fresh(); fogReset(); revealAt(PIER[0], PIER[1], 150);
-$('bStart').onclick = () => { $('intro').classList.remove('on'); G.flags.started = 0; abrirMapa(); snd('pick'); };
-$('bCont').onclick = () => { $('intro').classList.remove('on'); if (!load()) newGame(); renderMission(); snd('pick'); };
+$('bStart').onclick = () => { $('intro').classList.remove('on'); abrirMapa(); snd('pick'); };
+$('bCont').onclick = () => { $('intro').classList.remove('on'); if (!G.flags.started && !load()) newGame(); renderMission(); snd('pick'); };
 
 // ====================== intro: video, freeze on the title, 3D panorama, install ======================
 {
   const vid = $('introVid'), img = $('introImg'), pano = $('pano'); let frozen = false, tilt = { x: 0, y: 0 }, t0 = performance.now();
-  const freeze = () => { if (frozen) return; frozen = true; img.style.opacity = 1; vid.pause(); $('bSkip').style.display = 'none'; };
+  let tF = 0; const freeze = () => { if (frozen) return; frozen = true; tF = performance.now(); img.style.opacity = 1; vid.pause(); $('bSkip').style.display = 'none'; };
   vid.addEventListener('ended', freeze); vid.addEventListener('error', freeze);
   vid.play().catch(() => { });
   $('bSkip').onclick = () => { try { vid.currentTime = Math.max(0, vid.duration - 0.05); } catch (e) { } freeze(); };
@@ -735,7 +744,8 @@ $('bCont').onclick = () => { $('intro').classList.remove('on'); if (!load()) new
     const t = (now - t0) / 1000;
     // after the freeze the frozen title frame turns slowly like a panorama, and follows the hand or the phone
     const sway = frozen && !reduce ? Math.sin(t * 0.22) : 0, swayY = frozen && !reduce ? Math.sin(t * 0.15 + 1) : 0;
-    const ry = sway * 4 + tilt.x * 6, rx = -swayY * 1.5 - tilt.y * 3, tx = -sway * 1.5, sc = frozen ? 1.0 + 0.02 * Math.sin(t * 0.3) : 1.0;
+    const push = frozen ? 0.16 * ease(clamp((now - tF) / 1600)) : 0; // on the freeze the camera moves in so the title fills the frame
+    const ry = sway * 3 + tilt.x * 5, rx = -swayY * 1.2 - tilt.y * 2.5, tx = -sway * 1.0, sc = 1 + push + (frozen ? 0.015 * Math.sin(t * 0.3) : 0);
     pano.style.transform = reduce ? 'none' : `translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${sc})`;
     const w = dc.clientWidth, h = dc.clientHeight; if (dc.width !== w) { dc.width = w; dc.height = h; }
     dg.clearRect(0, 0, w, h); if (reduce) return;
@@ -754,14 +764,26 @@ $('bCont').onclick = () => { $('intro').classList.remove('on'); if (!load()) new
 }
 
 let last = performance.now(), saveT = 0, uiT = 0;
+const elIntro = $('intro'), elMapa = $('mapa'), elFact = $('fact');
+let perfN = 0, perfT = 0, perfDone = false;
+function setLite(on, auto) { LITE = on; try { localStorage.setItem('fe-liviano', on ? '1' : '0'); } catch (e) { } liteSet = on ? '1' : '0'; resize(); skyG = null; liteUI(); if (auto) toast('El juego iba lento: activé el modo liviano'); }
+function liteUI() { $('bLite').classList.toggle('on', LITE); $('bLite').textContent = LITE ? 'Liviano ✓' : 'Liviano'; document.querySelectorAll('.liteS').forEach((e) => e.textContent = LITE ? 'sí' : 'no'); }
+$('bLite').onclick = () => { setLite(!LITE); toast(LITE ? 'Modo liviano: menos detalle, más rápido' : 'Modo normal: todo el detalle'); };
+$('bLiteM').onclick = () => { setLite(!LITE); snd('pick'); };
+liteUI();
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!$('fact').classList.contains('on') && !$('intro').classList.contains('on')) step(dt); }
+  requestAnimationFrame(loop);
+  const covered = elIntro.classList.contains('on') || elMapa.classList.contains('on');
+  if (covered) { last = now; return; } // nothing of the game is visible behind the menu or the map: draw nothing
+  if (LITE && now - last < 30) return; // liviano: about 30 frames per second
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
+  // the first seconds of play measure the speed; a slow computer goes to liviano by itself (unless the player chose)
+  if (!perfDone && G.flags.started && liteSet === null && raw < 0.5) { perfN++; perfT += raw; if (perfT > 4) { perfDone = true; if (perfN / perfT < 35) setLite(true, true); } }
+  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!elFact.classList.contains('on')) step(dt); }
   for (let i = floats.length - 1; i >= 0; i--) { floats[i].t += dt / 1.2; if (floats[i].t >= 1) floats.splice(i, 1); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   draw(); uiT += dt; if (uiT > 0.25) { uiT = 0; hudTick(); drawMini(); if (!$('fact').classList.contains('on')) renderMissionIfChanged(); }
   saveT += dt; if (saveT > 10 && G.flags.started) { saveT = 0; save(); }
-  requestAnimationFrame(loop);
 }
 let lastSig = ''; function goalTxt(gl) { return gl[gl.length - 1] + (gl[0] === 'bld' && gl[2] > 1 ? ` (${count(gl[1])}/${gl[2]})` : '') + (gl[0] === 'res' ? ` (${Math.min(gl[2], Math.floor(G.res[gl[1]]))}/${gl[2]})` : '') + (gl[0] === 'pop' ? ` (${G.V.length}/${gl[1]})` : ''); }
 function renderMissionIfChanged() { if (!G.flags.started) return; const m = M[G.m];
