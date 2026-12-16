@@ -376,25 +376,25 @@ const VOCES = {
   h: { chop: ['namba-apo', 'haku', 'neike-jaha', 'kaneo', 'jaterere'], build: ['namba-apo', 'upeicha', 'eju', 'neike-jaha', 'oima'], farm: ['namba-apo', 'haku', 'upeicha', 'kaneo'], move: ['neike-jaha', 'eju'], idle: ['jaterere', 'iporante', 'kaneo'] },
   m: { chop: ['ipora', 'hee'], build: ['ipora', 'hee'], farm: ['mandyju', 'ipora'], move: ['hee', 'mbaeichapa'], idle: ['mbaeichapa', 'ipora'] },
 };
-const VOL_VOCES = 0.3, vozBuf = {}; let vocesOn = true, vozNext = 2.5, vozLast = '', vozLoad = false;
+const VOL_VOCES = 0.3, vozBuf = {}; let vocesOn = true, vozNext = 12, vozUlt = [], vozLoad = false;
 try { vocesOn = localStorage.getItem('fe-voces') !== '0'; } catch (e) { }
 function cargarVoces() { if (vozLoad || !AC) return; vozLoad = true;
   for (const n of new Set(Object.values(VOCES).flatMap((o) => Object.values(o).flat()))) fetch(`voces/${n}.mp3`).then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => AC.decodeAudioData(b)).then((b) => { vozBuf[n] = b; }).catch(() => { }); }
 function hablar(v, delay = 0) {
   const s = P(v.x, v.y); if (!onScr(s, 0)) return false;
-  const set = VOCES[v.dress ? 'm' : 'h'], ops = (set[v.task] || set.idle).filter((n) => vozBuf[n] && n !== vozLast && (n !== 'mandyju' || (v.tgt && v.tgt.k === 'chacra'))); if (!ops.length) return false;
-  const n = vozLast = ops[(Math.random() * ops.length) | 0], src = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain();
-  src.buffer = vozBuf[n]; src.playbackRate.value = 0.95 + (v.off || 0.5) * 0.1; lp.type = 'lowpass'; lp.frequency.value = 2400;
+  const set = VOCES[v.dress ? 'm' : 'h'], todas = (set[v.task] || set.idle).filter((n) => vozBuf[n] && n !== vozUlt[0] && (n !== 'mandyju' || (v.tgt && v.tgt.k === 'chacra'))), nuevas = todas.filter((n) => !vozUlt.includes(n)), ops = nuevas.length ? nuevas : todas; if (!ops.length) return false; // primero, las que no sonaron hace poco
+  const n = ops[(Math.random() * ops.length) | 0], src = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain();
+  vozUlt = [n, ...vozUlt].slice(0, 4); src.buffer = vozBuf[n]; src.playbackRate.value = 0.95 + (v.off || 0.5) * 0.1; lp.type = 'lowpass'; lp.frequency.value = 2400;
   gn.gain.value = VOL_VOCES * clamp(0.45 + cam.z / 10, 0.5, 1); src.connect(lp); lp.connect(gn);
   if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp(s[0] / W * 2 - 1, -1, 1) * 0.7; gn.connect(p); p.connect(AC.destination); } else gn.connect(AC.destination);
   src.start(AC.currentTime + delay); return src.buffer.duration;
 }
 function murmullos(dt) { // cada tanto habla un poblador que está a la vista, y a veces otro le contesta
   if (!vocesOn || !AC || AC.state !== 'running') return; cargarVoces();
-  if ((vozNext -= dt) > 0) return; vozNext = 3.5 + Math.random() * 5;
+  if ((vozNext -= dt) > 0) return; vozNext = 25 + Math.random() * 20; // de vez en cuando: una cada 25 a 45 segundos
   const vs = G.V.filter((v) => onScr(P(v.x, v.y), 0)); if (!vs.length) return;
   const a = vs[(Math.random() * vs.length) | 0], d = hablar(a);
-  if (d && vs.length > 1 && Math.random() < 0.45) { const b = vs.filter((v) => v !== a); hablar(b[(Math.random() * b.length) | 0], d + 0.25); }
+  if (d && vs.length > 1 && Math.random() < 0.2) { const b = vs.filter((v) => v !== a); hablar(b[(Math.random() * b.length) | 0], d + 0.25); }
 }
 addEventListener('pointerdown', () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) { } });
 function vocesUI() { $('bVoces').classList.toggle('on', vocesOn); $('bVoces').textContent = vocesOn ? 'Voces ✓' : 'Voces'; }
