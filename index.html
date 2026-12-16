@@ -121,6 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu button small{display:block;font-weight:500;font-size:14px;color:var(--dim)}
 .menu button.main{background:var(--gold);color:#2a1a08}.menu button.main small{color:#5a3e14}
 .help{font-size:14px;color:var(--dim);margin-top:12px;text-align:center}
+#factc .go{position:sticky;bottom:0}
 </style>
 <div id="intro" class="on">
   <div id="stage"><div class="pano" id="pano"><video id="introVid" src="intro.mp4" poster="poster.jpg" muted playsinline preload="auto"></video><img id="introImg" src="portada.jpg" alt="Formosa en Eras: del pueblo a la ciudad"></div><canvas id="dust"></canvas>
@@ -294,55 +295,55 @@ const BT = {
 const M = [
   { y: '1904', t: 'Kilómetro 192', s: 'Barranca norte del río Bermejo', goals: [['res', 'w', 30, 'Juntá 30 de madera talando el monte']], builds: [],
     fact: 'Entre 1904 y 1905 se habilitó la Línea de Navegación del Río Bermejo. Este paraje de monte, sobre la barranca norte, quedó en los mapas como Km. 192 N.R.B.',
-    q: ['¿Qué nombre técnico tenía el paraje en 1904?', ['Km. 192 N.R.B.', 'Puerto Zapallar', 'Colonia Bermejo'], 0], cam: [480, 800] },
+    q: ["En los mapas de 1904, este lugar no tenía nombre: figuraba con un número. ¿Qué te dice eso?", ["Que importaba como punto de la navegación, no como pueblo", "Que ya vivían allí casi doscientas familias", "Que era un lote de una colonia agrícola ya mensurada"], 0, "El número era una distancia sobre el río. Para los barcos era una referencia del recorrido; pueblo todavía no había."], cam: [480, 800] },
   { y: '1910', t: 'Primeros pobladores', s: 'Nicolás Barrios y María Blume', goals: [['bld', 'rancho', 1, 'Levantá el rancho'], ['bld', 'corral', 1, 'Armá un corral para el ganado'], ['pop', 6, 'Llegá a 6 pobladores']],
     builds: [['rancho', 640, 740, { w: 40 }], ['corral', 664, 790, { w: 25 }]],
     fact: 'En 1910 se radicaron Nicolás Barrios y María Blume, la primera familia de pobladores, dedicada a la ganadería entre esteros y quebrachos.',
-    q: ['¿Quiénes fueron los primeros pobladores, en 1910?', ['Nicolás Barrios y María Blume', 'Oscar Gigena Centeno', 'Pedro Barraza'], 0], cam: [640, 760] },
+    q: ["Imaginá que llegás en 1910: esteros, monte cerrado y ningún camino. ¿Por qué convenía empezar con vacas y no con grandes cultivos?", ["Porque los esteros estaban secos todo el año", "Porque los animales pastan en el campo natural, sin desmontar todo antes", "Porque el algodón ya no se vendía"], 1, "Para sembrar mucho hay que desmontar primero. El ganado, en cambio, aprovecha el pasto que ya está."], cam: [640, 760] },
   { y: '1926', t: 'La Fonda', s: 'Doña Bonifacia Méndez', goals: [['bld', 'fonda', 1, 'Construí La Fonda sobre la barranca']],
     builds: [['fonda', 470, 790, { w: 60, f: 20 }]],
     fact: 'En 1926 llegó doña Bonifacia Méndez con sus hijas e instaló «La Fonda», el primer hospedaje del lugar, frente al puerto improvisado.',
-    q: ['¿Quién abrió La Fonda en 1926?', ['Doña Bonifacia Méndez', 'María Blume', 'Una empresa de vapores'], 0], cam: [480, 790] },
+    q: ["Un hospedaje necesita viajeros. En 1926, ¿por dónde llegaban los de La Fonda?", ["Por la ruta, en ómnibus", "Por la pista, en avioneta", "Por el río, en barco"], 2, "La ruta y las avionetas llegaron décadas después. En 1926 la puerta de entrada era el río."], cam: [480, 790] },
   { y: '1935', t: 'La mensura', s: 'El agrimensor Oscar Gigena Centeno', goals: [['flag', 'mensura', 'Contratá la mensura de la colonia'], ['res', 'f', 40, 'Juntá 40 de comida']],
     actions: [['mensura', 'Contratar la mensura', { f: 30 }]],
     fact: 'En 1935, Oscar Gigena Centeno inició la mensura y bautizó la colonia «El Colorado» por el tono rojizo de las aguas del río.',
-    q: ['¿Por qué se llama El Colorado?', ['Por el color rojizo del río Bermejo', 'Por el color de las casas', 'Por el apellido de un poblador'], 0], cam: [584, 640] },
+    q: ["El agrimensor bautizó la colonia mirando el paisaje. ¿En qué se habrá fijado para ponerle «El Colorado»?", ["En los techos de teja de las casas", "En las flores de los lapachos", "En el agua, teñida por la tierra que arrastra"], 2, "Una pista: «bermejo» también quiere decir rojizo. El río y el pueblo se llaman por el mismo color."], cam: [584, 640] },
   { y: '1936', t: 'Fundación', s: '11 de febrero de 1936', goals: [['bld', 'comisaria', 1, 'Construí la Subcomisaría Bermejo sobre la calle del río']],
     builds: [['comisaria', 548, 744, { w: 80, f: 30 }]],
     fact: 'El 11 de febrero de 1936, fecha que se recuerda como fundación, el sargento Pedro Barraza estableció la Subcomisaría «Bermejo» en un rancho de barro, sobre la única calle del pueblo viejo, paralela al río.',
-    q: ['¿Qué fecha se recuerda como fundación de El Colorado?', ['11 de febrero de 1936', '8 de febrero de 1958', '25 de mayo de 1944'], 0], cam: [550, 750] },
+    q: ["Ya había pobladores desde 1910 y La Fonda desde 1926. Entonces, ¿por qué la fundación se recuerda en 1936?", ["Porque ese año el Estado se instaló en el lugar", "Porque ese año llegó la primera familia", "Porque ese año se pudo cruzar a pie al Chaco"], 0, "Un lugar puede tener gente mucho antes de tener fecha de fundación. La que se recuerda coincide con la llegada de una autoridad oficial."], cam: [550, 750] },
   { y: '1937', t: 'El oro blanco', s: 'Algodón al noreste, desmotadora al sureste', goals: [['bld', 'chacra', 2, 'Abrí 2 chacras de algodón'], ['res', 'c', 40, 'Cosechá 40 de algodón'], ['bld', 'desmotadora', 1, 'Construí la Desmotadora Oficial']],
     builds: [['chacra', 690, 300, { w: 40 }], ['chacra', 780, 330, { w: 40 }], ['desmotadora', 880, 780, { w: 100, c: 30 }]],
     fact: 'Entre 1936 y 1941 llegó el auge algodonero, con colonos europeos y criollos. En 1937 Mario Marino Giroldi inició el transporte, y entre 1939 y 1941 se instalaron al sureste la Chacra Experimental y la Desmotadora Oficial, que en 1956 pasaron al INTA.',
-    q: ['¿Cómo le decían al algodón en esos años?', ['El oro blanco', 'La plata del monte', 'El trigo del Chaco'], 0], cam: [760, 480] },
+    q: ["Antes de vender el algodón cosechado, había que pasarlo por la desmotadora. ¿Para qué?", ["Para tejer la fibra y hacer tela", "Para separar la fibra de la semilla", "Para lavar el capullo y teñirlo"], 1, "El capullo viene con semillas adentro. La fibra limpia se vende para hilar, y la semilla también se aprovecha."], cam: [760, 480] },
   { y: '1942', t: 'El Pueblo Nuevo', s: 'Hacia el norte, por Av. San Martín', goals: [['bld', 'escuela', 1, 'Construí la escuela en San Martín y 25 de Mayo'], ['bld', 'casa', 4, 'Construí 4 casas en el Pueblo Nuevo']],
     builds: [['escuela', 560, 634, { w: 110, c: 20 }]],
     fact: 'Entre 1942 y 1943, Gigena Centeno trazó el Pueblo Nuevo hacia el norte, con manzanas amplias y la Av. San Martín como eje. La Escuela 116 empezó en un rancho cerca del río, y en 1947 se inauguró su edificio de material.',
-    q: ['¿Hacia dónde creció el Pueblo Nuevo?', ['Hacia el norte, por Av. San Martín', 'Hacia el sur, cruzando el río', 'Hacia el oeste, sobre los esteros'], 0], cam: [584, 600] },
+    q: ["El pueblo viejo estaba pegado a la barranca del río. ¿Qué se ganaba al trazar el nuevo más lejos del agua?", ["Estar más cerca del puerto", "Más lugar y menos riesgo con las crecidas", "Quedar a un paso del Chaco"], 1, "Lejos de la barranca había lugar para manzanas amplias, y el agua quedaba a más distancia."], cam: [584, 600] },
   { y: '1951', t: 'Luz y municipio', s: 'Electricidad, Municipalidad, Ruta 1 y Ruta 9', goals: [['bld', 'muni', 1, 'Construí la Municipalidad junto a la plaza'], ['bld', 'casa', 8, 'Llegá a 8 casas']],
     builds: [['muni', 656, 530, { w: 100, c: 60 }]],
     fact: 'En 1951 llegó la luz eléctrica (de 20 a 24 h). En 1952 se abrió la Ruta 9 hacia el noreste, en 1955 se creó la Parroquia San Antonio y en 1957 el pueblo fue elevado a Municipalidad.',
-    q: ['¿Qué llegó a El Colorado en 1951?', ['La luz eléctrica', 'El puente', 'La terminal de ómnibus'], 0], cam: [640, 520] },
+    q: ["Al principio había electricidad solo de 20 a 24 h. ¿Qué cosa NO podía hacer una familia con ese servicio?", ["Cenar con la lámpara prendida", "Escuchar la radio a las 21", "Mantener fría una heladera eléctrica todo el día"], 2, "Con cuatro horas por noche alcanzaba para la lámpara o la radio, pero una heladera necesita corriente durante todo el día."], cam: [640, 520] },
   { y: '1958', t: 'Puente Libertad', s: 'Al sur, hacia el Chaco', goals: [['bld', 'puente', 1, 'Construí el Puente Libertad sobre el Bermejo']],
     builds: [['puente', BRIDGE.x, (BRIDGE.y0 + BRIDGE.y1) / 2, { w: 180, f: 80, c: 60 }]],
     fact: 'El 8 de febrero de 1958 se inauguró el Puente Libertad, en el extremo sur de la ciudad. Terminó el cruce en balsas y en la «barcaza alemana», y El Colorado se unió con el Chaco.',
-    q: ['¿Dónde está el Puente Libertad?', ['Al sur, sobre el Bermejo, hacia el Chaco', 'Al norte, en el cruce de rutas', 'Al este, junto al aeródromo'], 0], cam: [790, 900] },
+    q: ["Pensá en un productor que vendía algodón del otro lado del río. ¿Qué le cambió con el puente?", ["Ya no necesitó desmotar la cosecha", "Pudo cruzar la carga sin depender de la balsa", "Pudo regar la chacra con agua del río"], 1, "La balsa llevaba poca carga y había que esperarla. Con el puente se cruzaba directo."], cam: [790, 900] },
   { y: '1960', t: 'Salud y educación', s: 'Secundaria, hospital y avionetas', goals: [['bld', 'epes', 1, 'Construí la EPES 1'], ['bld', 'hospital', 1, 'Construí el Hospital'], ['bld', 'pista', 1, 'Abrí la pista de avionetas en el centro este']],
     builds: [['epes', 512, 582, { w: 90, c: 40 }], ['hospital', 656, 476, { w: 100, c: 50 }], ['pista', 718, 604, { w: 30 }]],
     fact: 'En 1960 se fundó la EPES N.º 1, la primera secundaria de la provincia, y en 1962 el Hospital. En un descampado del centro este aterrizaban avionetas con remedios todas las semanas y durante las inundaciones.',
-    q: ['¿Qué traían las avionetas sanitarias?', ['Remedios', 'Algodón', 'Correo del Paraguay'], 0], cam: [620, 540] },
+    q: ["Durante las inundaciones, los remedios llegaban en avioneta y no por tierra. ¿Por qué?", ["Porque el agua cortaba los caminos", "Porque todavía no existía el puente", "Porque el pueblo no tenía ninguna ruta"], 0, "Ojo con las fechas: la Ruta 9 es de 1952 y el puente, de 1958. Existían, pero los caminos inundados no se podían usar."], cam: [620, 540] },
   { y: '1969', t: 'Una ciudad que crece', s: 'La Pileta, la Cooperativa y los monumentos', goals: [['bld', 'pileta', 1, 'Construí La Pileta sobre la vieja pista'], ['bld', 'coop', 1, 'Levantá el tanque de la Cooperativa'], ['bld', 'fusion', 1, 'Erigí «Fusión de Culturas»']],
     builds: [['pileta', 706, 606, { w: 80, c: 40 }], ['coop', 704, 424, { w: 70 }], ['fusion', 595, 706, { w: 40, c: 20 }]],
     fact: 'En 1963 nació la Cooperativa de Servicios Públicos, con agua potable desde 1968. Entre 1969 y 1970 se inauguró La Pileta del Polideportivo donde aterrizaban las avionetas. En 1994 se erigió «Fusión de Culturas», en hierro reciclado.',
-    q: ['¿A quiénes homenajea «Fusión de Culturas»?', ['A la mujer originaria, la criolla y la inmigrante', 'A los obreros del puente', 'A los primeros maestros'], 0], cam: [650, 560] },
+    q: ["«Fusión de Culturas» homenajea a tres mujeres distintas. ¿Qué cuenta sobre el origen de la ciudad?", ["Que tres pueblos vecinos se unieron en uno", "Que la fundaron tres hermanas", "Que la formaron pueblos originarios, criollos e inmigrantes"], 2, "Cada mujer representa a una parte de la población. Juntas explican el nombre del monumento."], cam: [650, 560] },
   { y: '2013', t: 'Costanera y parque', s: 'Al sureste, junto al puente', goals: [['bld', 'costanera', 1, 'Construí el Paseo Costanero'], ['bld', 'parque', 1, 'Construí el Parque Acuático']],
     builds: [['costanera', 710, 868, { w: 100 }], ['parque', 850, 905, { w: 120, c: 60 }]],
     fact: 'El 15 de marzo de 2013 se bautizó el Paseo Costanero «Demetrio Ramírez», en honor a un obrero del Puente Libertad. En 2016 se construyeron, al sureste y junto al puente, el circuito del Camping Municipal y el Parque Acuático.',
-    q: ['¿Dónde están el camping y el parque acuático?', ['Al sureste, junto al Puente Libertad', 'En la Plaza San Martín', 'Al norte, en el acceso de las rutas'], 0], cam: [800, 890] },
+    q: ["El paseo lleva el nombre de Demetrio Ramírez. Con lo que ya sabés de esta historia, ¿quién habrá sido?", ["El agrimensor que midió la colonia", "Un obrero que trabajó en el Puente Libertad", "El sargento que abrió la subcomisaría"], 1, "Se podía sacar por descarte: el agrimensor fue Gigena Centeno y el sargento, Pedro Barraza. Además, el paseo está junto al puente."], cam: [800, 890] },
   { y: '2017', t: 'Los dos carteles', s: 'Acceso Este y acceso Norte', goals: [['bld', 'cartelE', 1, 'Levantá el cartel de acero del acceso Este'], ['bld', 'terminal', 1, 'Construí la Terminal de Ómnibus'], ['bld', 'cartelN', 1, 'Levantá el cartel del acceso Norte']],
     builds: [['cartelE', 812, 584, { w: 80, c: 40 }], ['terminal', 836, 520, { w: 150, c: 60 }], ['cartelN', 634, 246, { w: 80, c: 40 }]],
     fact: 'En 2017 se levantó en el acceso Este, sobre la Av. Néstor Kirchner y la Ruta 1, el cartel «EL COLORADO» de acero inoxidable, junto a la imagen de Jesús Misericordioso. El 31 de mayo de 2019 se inauguró la Terminal de Ómnibus, y en el acceso Norte, cruce de las Rutas 3 y 9, se suma el segundo cartel.',
-    q: ['¿Dónde está el cartel de acero de 2017?', ['En el acceso Este, Av. Néstor Kirchner y Ruta 1', 'En la costanera', 'Frente a la escuela 166'], 0], cam: [740, 420] },
+    q: ["Compará 1904 con 2019. ¿Cómo cambió la forma de llegar a El Colorado?", ["Del barco por el río al ómnibus por la ruta", "De la ruta al barco", "De la avioneta a la balsa"], 0, "La entrada al pueblo pasó de la barranca a los accesos de las rutas. Por eso los carteles están ahí."], cam: [740, 420] },
 ];
 
 // ====================== state ======================
@@ -475,14 +476,14 @@ const floats = []; function floatTxt(x, y, s, r) { floats.push({ x, y, s, r, t: 
 function completeMission() {
   const m = M[G.m]; snd('done');
   const opts = m.q[1].map((o, i) => ({ o, i })).sort(() => Math.random() - 0.5);
-  $('factc').innerHTML = `<h3>${m.y} · Misión cumplida</h3><h1 class="disp">${m.t}</h1><p>${m.fact}</p><h3 style="margin-top:14px">Pregunta</h3><p><b>${m.q[0]}</b></p><div class="opts">${opts.map(({ o, i }) => `<button data-i="${i}">${o}</button>`).join('')}</div><div id="qres"></div>`;
+  $('factc').innerHTML = `<h3>${m.y} · Misión cumplida</h3><h1 class="disp">${m.t}</h1><h3 style="margin-top:14px">Para pensar</h3><p><b>${m.q[0]}</b></p><div class="opts">${opts.map(({ o, i }) => `<button data-i="${i}">${o}</button>`).join('')}</div><div id="qres"></div>`;
   $('fact').classList.add('on');
   $('factc').querySelectorAll('.opts button').forEach((b) => b.onclick = () => {
     if ($('factc').dataset.done) return; $('factc').dataset.done = 1;
     const ok = +b.dataset.i === m.q[2]; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('factc').querySelector(`[data-i="${m.q[2]}"]`).classList.add('right');
     snd(ok ? 'ok' : 'bad'); if (ok) { G.res.s += 10; G.res.w += 40; G.res.f += 40; G.res.c += G.m >= 4 ? 40 : 0; }
-    $('qres').innerHTML = `<p>${ok ? '¡Correcto! Ganaste 10 de saber y recursos de premio.' : 'No era esa. La correcta quedó marcada en verde.'}</p><button class="go" id="bNext">${G.m + 1 < M.length ? `Avanzar a ${M[G.m + 1].y}` : 'Ver El Colorado hoy'}</button>`;
-    $('bNext').onclick = nextMission;
+    $('qres').innerHTML = `<p>${ok ? '¡Correcto! Ganaste 10 de saber y recursos de premio.' : 'No era esa. La correcta quedó marcada en verde.'}</p><p><b>¿Por qué?</b> ${m.q[3]}</p><h3 style="margin-top:14px">La historia</h3><p>${m.fact}</p><button class="go" id="bNext">${G.m + 1 < M.length ? `Avanzar a ${M[G.m + 1].y}` : 'Ver El Colorado hoy'}</button>`;
+    $('bNext').onclick = nextMission; $('qres').scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 }
 function nextMission() {
