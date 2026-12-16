@@ -81,6 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="bHouse">Casa</button>
     <button id="bTrain">+ Poblador</button>
     <button id="bMapa">Mapa</button>
+    <button id="bVoces" title="Murmullos de los obreros en guaraní paraguayo">Voces</button>
     <button id="bLite" title="Menos detalle para que ande en computadoras lentas">Liviano</button>
   </div>
 </div>
@@ -180,6 +181,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .open{display:inline-block;background:#3e5a22;border:1px solid #9fc46a;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:800}
 .pin{cursor:pointer}
 .pin text{font:800 30px "Alegreya Sans",sans-serif;paint-order:stroke;stroke:#1d2614;stroke-width:8px;fill:#f3e6c4}
+.pin .pronto{font-size:21px;font-style:italic;stroke-width:6px;fill:#ffd98a}
+.pronto{animation:pronto 3.2s ease-in-out infinite}
+@keyframes pronto{0%,100%{opacity:.9}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pronto{animation:none;opacity:.7}}
 .pin.lockd circle{fill:#7a6a52}.pin.sel circle{stroke:#fff;stroke-width:3}
 </style>
 <div id="mapa">
@@ -363,6 +368,37 @@ let AC = null; function snd(type) { try { if (!AC) AC = new (window.AudioContext
   o.type = S[3]; o.frequency.setValueAtTime(S[0], t); o.frequency.exponentialRampToValueAtTime(S[1], t + S[2]); gn.gain.setValueAtTime(S[4], t); gn.gain.exponentialRampToValueAtTime(0.0001, t + S[2] + 0.05); o.start(t); o.stop(t + S[2] + 0.06);
   if (type === 'done') [523, 659, 784].forEach((f, i) => { const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = 'triangle'; o2.frequency.value = f; o2.connect(g2); g2.connect(AC.destination); g2.gain.setValueAtTime(0.08, t + 0.15 * i); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.15 * i + 0.6); o2.start(t + 0.15 * i); o2.stop(t + 0.15 * i + 0.7); });
 } catch (e) { } }
+
+// ====================== voces: murmullos en guaraní paraguayo de los obreros ======================
+// Clips cortos en voces/. Suenan bajito, apagados y hacia el lado de la pantalla donde está el poblador.
+const VOCES = {
+  h: { chop: ['namba-apo', 'haku', 'neike-jaha', 'kaneo', 'jaterere'], build: ['namba-apo', 'upeicha', 'eju', 'neike-jaha', 'oima'], farm: ['namba-apo', 'haku', 'upeicha', 'kaneo'], move: ['neike-jaha', 'eju'], idle: ['jaterere', 'iporante', 'kaneo'] },
+  m: { chop: ['ipora', 'hee'], build: ['ipora', 'hee'], farm: ['mandyju', 'ipora'], move: ['hee', 'mbaeichapa'], idle: ['mbaeichapa', 'ipora'] },
+};
+const VOL_VOCES = 0.3, vozBuf = {}; let vocesOn = true, vozNext = 2.5, vozLast = '', vozLoad = false;
+try { vocesOn = localStorage.getItem('fe-voces') !== '0'; } catch (e) { }
+function cargarVoces() { if (vozLoad || !AC) return; vozLoad = true;
+  for (const n of new Set(Object.values(VOCES).flatMap((o) => Object.values(o).flat()))) fetch(`voces/${n}.mp3`).then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => AC.decodeAudioData(b)).then((b) => { vozBuf[n] = b; }).catch(() => { }); }
+function hablar(v, delay = 0) {
+  const s = P(v.x, v.y); if (!onScr(s, 0)) return false;
+  const set = VOCES[v.dress ? 'm' : 'h'], ops = (set[v.task] || set.idle).filter((n) => vozBuf[n] && n !== vozLast && (n !== 'mandyju' || (v.tgt && v.tgt.k === 'chacra'))); if (!ops.length) return false;
+  const n = vozLast = ops[(Math.random() * ops.length) | 0], src = AC.createBufferSource(), lp = AC.createBiquadFilter(), gn = AC.createGain();
+  src.buffer = vozBuf[n]; src.playbackRate.value = 0.95 + (v.off || 0.5) * 0.1; lp.type = 'lowpass'; lp.frequency.value = 2400;
+  gn.gain.value = VOL_VOCES * clamp(0.45 + cam.z / 10, 0.5, 1); src.connect(lp); lp.connect(gn);
+  if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp(s[0] / W * 2 - 1, -1, 1) * 0.7; gn.connect(p); p.connect(AC.destination); } else gn.connect(AC.destination);
+  src.start(AC.currentTime + delay); return src.buffer.duration;
+}
+function murmullos(dt) { // cada tanto habla un poblador que está a la vista, y a veces otro le contesta
+  if (!vocesOn || !AC || AC.state !== 'running') return; cargarVoces();
+  if ((vozNext -= dt) > 0) return; vozNext = 3.5 + Math.random() * 5;
+  const vs = G.V.filter((v) => onScr(P(v.x, v.y), 0)); if (!vs.length) return;
+  const a = vs[(Math.random() * vs.length) | 0], d = hablar(a);
+  if (d && vs.length > 1 && Math.random() < 0.45) { const b = vs.filter((v) => v !== a); hablar(b[(Math.random() * b.length) | 0], d + 0.25); }
+}
+addEventListener('pointerdown', () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) { } });
+function vocesUI() { $('bVoces').classList.toggle('on', vocesOn); $('bVoces').textContent = vocesOn ? 'Voces ✓' : 'Voces'; }
+$('bVoces').onclick = () => { vocesOn = !vocesOn; try { localStorage.setItem('fe-voces', vocesOn ? '1' : '0'); } catch (e) { } vozNext = 0.5; vocesUI(); toast(vocesOn ? 'Los obreros murmuran en guaraní' : 'Voces apagadas'); };
+vocesUI();
 
 // ====================== UI ======================
 let toastT = 0; function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); toastT = 2.2; }
@@ -708,7 +744,7 @@ function drawMapa() {
   for (const c of CAMPANIAS.filter((c) => c.nivel === mapaVista || (mapaVista === 'fsa' && c.nivel === 'pue'))) {
     const p = proj(v, c.lon, c.lat), col = c.tipo.startsWith('Pueblo originario') ? ({ wichi: '#4caf50', pilaga: '#f0a43a', qom: '#46a5cf' })[c.id] : c.habilitado ? '#e9b95c' : '#c9b48a';
     const r = c.esArea || c.nivel === 'nea' ? 22 : c.tipo.includes('Capital') ? 18 : 15, left = c.lado === 'izq' || (c.lado !== 'der' && c.lado !== 'abajo' && p[0] > W2 * 0.62);
-    h += `<g class="pin ${c.habilitado ? '' : 'lockd'} ${mapaSel === c.id ? 'sel' : ''}" data-id="${c.id}"><circle cx="${p[0]}" cy="${p[1]}" r="${r + 14}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" stroke="#2a1a08" stroke-width="2"/>${c.habilitado ? '' : `<rect x="${p[0] - 6}" y="${p[1] - 1}" width="12" height="9" fill="#2a1a08"/><path d="M${p[0] - 4} ${p[1] - 1}v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#2a1a08" stroke-width="2.2"/>`}<text x="${c.lado === 'abajo' ? p[0] : p[0] + (left ? -r - 6 : r + 6)}" y="${c.lado === 'abajo' ? p[1] + r + 30 : p[1] + 10}" text-anchor="${c.lado === 'abajo' ? 'middle' : left ? 'end' : 'start'}">${escH(c.nombre)}</text></g>`;
+    h += `<g class="pin ${c.habilitado ? '' : 'lockd'} ${mapaSel === c.id ? 'sel' : ''}" data-id="${c.id}"><circle cx="${p[0]}" cy="${p[1]}" r="${r + 14}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" stroke="#2a1a08" stroke-width="2"/>${c.habilitado ? '' : `<rect x="${p[0] - 6}" y="${p[1] - 1}" width="12" height="9" fill="#2a1a08"/><path d="M${p[0] - 4} ${p[1] - 1}v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#2a1a08" stroke-width="2.2"/>`}<text x="${c.lado === 'abajo' ? p[0] : p[0] + (left ? -r - 6 : r + 6)}" y="${c.lado === 'abajo' ? p[1] + r + 30 : p[1] + 10}" text-anchor="${c.lado === 'abajo' ? 'middle' : left ? 'end' : 'start'}">${escH(c.nombre)}</text>${c.habilitado ? '' : `<text class="pronto" x="${c.lado === 'abajo' ? p[0] : p[0] + (left ? -r - 6 : r + 6)}" y="${(c.lado === 'abajo' ? p[1] + r + 30 : p[1] + 10) + 23}" text-anchor="${c.lado === 'abajo' ? 'middle' : left ? 'end' : 'start'}">Muy pronto</text>`}</g>`;
   }
   const svg = $('mapsvg'); svg.setAttribute('viewBox', `-10 -10 ${W2 + 20} ${H2 + 20}`); svg.innerHTML = h;
   document.querySelectorAll('#mapa .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === mapaVista));
@@ -718,7 +754,7 @@ function infoMapa() {
   const c = CAMPANIAS.find((x) => x.id === mapaSel && (x.nivel === mapaVista || (mapaVista === 'fsa' && x.nivel === 'pue'))) || CAMPANIAS.find((x) => x.nivel === mapaVista);
   if (!c) return; mapaSel = c.id;
   const coord = `${Math.abs(c.lat).toFixed(2)}° S · ${Math.abs(c.lon).toFixed(2)}° O`;
-  $('mapinfo').innerHTML = `<div class="tipo">${escH(c.tipo)} · ${escH(c.depto)}</div><h3 class="disp">${escH(c.nombre)} ${c.habilitado ? '<span class="open">Disponible</span>' : '<span class="lock">Bloqueado</span>'}</h3>
+  $('mapinfo').innerHTML = `<div class="tipo">${escH(c.tipo)} · ${escH(c.depto)}</div><h3 class="disp">${escH(c.nombre)} ${c.habilitado ? '<span class="open">Disponible</span>' : '<span class="lock pronto">Muy pronto</span>'}</h3>
     <p>${escH(c.resumen || '')}${c.saberes ? ` <b>Saberes:</b> ${escH(c.saberes)}` : ''}</p>
     <p style="color:var(--dim);font-size:14px">${coord}${c.habilitado ? '' : ' · Se habilita cuando tenga cargada su historia, sus misiones y su mapa.'}</p>
     ${c.habilitado ? `<button class="go" id="bJugarCamp">${c.irA ? 'Ver la provincia' : 'Jugar ' + escH(c.nombre)}</button>` : ''}`;
@@ -796,7 +832,7 @@ function loop(now) {
   const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
   // the first seconds of play measure the speed; a slow computer goes to liviano by itself (unless the player chose)
   if (!perfDone && G.flags.started && liteSet === null && raw < 0.5) { perfN++; perfT += raw; if (perfT > 4) { perfDone = true; if (perfN / perfT < 35) setLite(true, true); } }
-  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!elFact.classList.contains('on')) step(dt); }
+  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!elFact.classList.contains('on')) { step(dt); murmullos(dt); } }
   for (let i = floats.length - 1; i >= 0; i--) { floats[i].t += dt / 1.2; if (floats[i].t >= 1) floats.splice(i, 1); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   draw(); uiT += dt; if (uiT > 0.25) { uiT = 0; hudTick(); drawMini(); if (!$('fact').classList.contains('on')) renderMissionIfChanged(); }
@@ -813,5 +849,6 @@ requestAnimationFrame(loop);
 window.__G = () => G; window.__cam = cam; window.__T = { addB, addV, BT, M, count };
 }
 </script>
+<script>/* contador de visitas invisible */(function(){try{if(!/github\.io$/.test(location.hostname))return;var u='https://abacus.jasoncameron.dev/hit/arielcoceres77/formosa-en-eras';fetch(u).catch(function(){});try{if(!localStorage.getItem('cv_formosa-en-eras')){localStorage.setItem('cv_formosa-en-eras','1');fetch(u+'-unicos').catch(function(){});}}catch(e){}}catch(e){}})();</script>
 </body>
 </html>

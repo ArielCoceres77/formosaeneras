@@ -1,8 +1,9 @@
 // Formosa en Eras: guarda el juego para jugar sin internet.
-const CACHE = 'formosa-en-eras-v3';
+const CACHE = 'formosa-en-eras-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'intro.mp4', 'poster.jpg', 'portada.jpg',
   'fonts/cinzel-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-500-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-192.png', 'icons/icon-512.png',
+  'voces/neike-jaha.mp3', 'voces/namba-apo.mp3', 'voces/haku.mp3', 'voces/oima.mp3', 'voces/ipora.mp3', 'voces/mbaeichapa.mp3', 'voces/iporante.mp3', 'voces/jaterere.mp3', 'voces/eju.mp3', 'voces/upeicha.mp3', 'voces/kaneo.mp3', 'voces/mandyju.mp3', 'voces/hee.mp3'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
