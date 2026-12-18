@@ -449,7 +449,7 @@ $('mission').addEventListener('click', (e) => {
 function flyTo(x, y) { G.fly = { x0: cam.x, y0: cam.y, x, y, t: 0 }; }
 function selected() { return G.sel.length ? G.V.filter((v) => G.sel.includes(v)) : []; }
 function idleOrSel(n) { const s = selected(); if (s.length) return s; const id = G.V.filter((v) => v.task === 'idle'); return (id.length ? id : G.V).slice(0, n); }
-function assignBuild(b, n) { const rank = (v) => v.task === 'idle' ? 0 : v.task === 'build' ? 2 : 1; const vs = G.sel.length ? selected() : G.V.slice().sort((p, q) => rank(p) - rank(q) || Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, Math.max(1, Math.min(n, G.V.filter((v) => v.task !== 'build').length || 1))); vs.forEach((v) => { v.task = 'build'; v.tgt = b; }); }
+function assignBuild(b, n) { const rank = (v) => v.task === 'idle' ? 0 : v.task === 'build' ? 2 : 1; const vs = G.sel.length ? selected() : G.V.slice().sort((p, q) => rank(p) - rank(q) || Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, Math.max(1, Math.min(n, G.V.filter((v) => v.task !== 'build').length || 1))); vs.forEach((v) => { v.task = 'build'; v.tgt = b; v.atB = null; }); }
 $('bAll').onclick = () => { G.sel = G.sel.length === G.V.length ? [] : G.V.slice(); toast(G.sel.length ? `${G.sel.length} pobladores elegidos: tocá un árbol, un corral o una obra` : 'Selección vacía'); snd('pick'); };
 $('bChop').onclick = () => { const vs = idleOrSel(99); vs.forEach((v) => { v.task = 'chop'; v.tgt = null; }); toast(`${vs.length} a talar el monte`); G.sel = []; };
 $('bFarm').onclick = () => { const farms = G.B.filter((b) => b.done && BT[b.k].farm); if (!farms.length) return toast('Primero armá un corral o una chacra'); const vs = idleOrSel(99); vs.forEach((v, i) => { v.task = 'farm'; v.tgt = farms[i % farms.length]; }); toast(`${vs.length} a cosechar`); G.sel = []; };
@@ -473,8 +473,10 @@ function step(dt) {
   for (const v of G.V) {
     v.mv = false; v.work = false;
     if (v.task === 'move') { if (moveTo(v, v.tx, v.ty, dt)) v.task = 'idle'; }
-    else if (v.task === 'build') { const b = v.tgt; if (!b || b.done) { v.task = 'chop'; v.tgt = null; continue; } const T = BT[b.k], ax = b.x + ((v.off ?? 0.5) - 0.5) * T.w * 0.6, ay = b.y + T.d / 2 + 4;
-      if (moveTo(v, ax, ay, dt)) { v.work = true; b.p += dt * 10 * RATE(); v.timer += dt; if (v.timer > 0.5) { v.timer = 0; if (onScr(P(b.x, b.y), 0)) snd('build'); } if (b.p >= T.work) { b.done = true; b.p = T.work; b.tDone = G.t; revealAt(b.x, b.y, 130); snd('done'); toast(`${T.n}: terminado`); } } }
+    else if (v.task === 'build') { const b = v.tgt; if (!b || b.done) { v.task = 'chop'; v.tgt = null; continue; } const T = BT[b.k]; let ax = b.x + ((v.off ?? 0.5) - 0.5) * T.w * 0.6, ay = b.y + T.d / 2 + 4;
+      if (b.k === 'puente') { ax = BRIDGE.x + ((v.off ?? 0.5) - 0.5) * 16; ay = BRIDGE.y0 - 8; } // el puente se trabaja desde la orilla del pueblo
+      else if (isWater(ax, ay)) { ay = b.y - T.d / 2 - 4; if (isWater(ax, ay)) { ax = b.x; ay = b.y; } }
+      if (v.atB === b || moveTo(v, ax, ay, dt)) { if (v.stuck === 0 && Math.hypot(v.x - ax, v.y - ay) > 2) v.atB = b; v.work = true; b.p += dt * 10 * RATE(); v.timer += dt; if (v.timer > 0.5) { v.timer = 0; if (onScr(P(b.x, b.y), 0)) snd('build'); } if (b.p >= T.work) { b.done = true; b.p = T.work; b.tDone = G.t; revealAt(b.x, b.y, 130); snd('done'); toast(`${T.n}: terminado`); } } }
     else if (v.task === 'chop' || v.task === 'farm') {
       const type = v.task === 'chop' ? 'w' : (v.tgt && BT[v.tgt.k].farm) || 'f';
       if (v.carry >= 10 || (v.ret && v.carry > 0)) { const d = nearestDepot(v.x, v.y); if (!d) { v.task = 'idle'; continue; } if (moveTo(v, d.x, d.y + BT[d.k].d / 2 + 3, dt)) { G.res[v.ct] = (G.res[v.ct] || 0) + v.carry; floatTxt(d.x, d.y, `+${v.carry}`, v.ct); v.carry = 0; v.ret = false; } continue; }
