@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="menuwrap">
     <p class="tag">DIA · Didáctica con IA · Aprendé jugando</p>
     <div class="menu">
-      <button class="main" id="bStart">Modo historia<small>Nuevo: Provincia de Formosa y Ciudad de Formosa. También El Colorado</small></button>
+      <button class="main" id="bStart">Modo historia<small>Provincia de Formosa, Ciudad de Formosa, El Colorado y los pueblos originarios</small></button>
       <button id="bCont" style="display:none">Continuar partida<small>Seguí la última partida guardada</small></button>
       <button id="bMulti">Modo multijugador<small>Próximamente</small></button>
       <button id="bOffline">Jugar sin internet<small>Instalá el juego en tu celular o compu</small></button>
@@ -176,7 +176,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs button{background:#3a2a16;border:1px solid var(--gold);border-radius:8px;min-height:40px;padding:4px 12px;font-weight:800}
 .tabs button.on{background:var(--gold);color:#2a1a08}
 #mapsvg{flex:1;width:100%;min-height:0;touch-action:manipulation}
-#mapinfo{background:#2a1c0e;border-top:1px solid var(--gold);padding:10px 12px max(10px,env(safe-area-inset-bottom));max-height:42vh;overflow:auto}
+#maplista{background:#2a1c0e;border-top:1px solid var(--gold);padding:8px 12px 2px;display:grid;gap:6px}
+#maplista .fila{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+#maplista .fila::-webkit-scrollbar{display:none}
+#maplista b{flex:none;color:var(--gold);font-size:13px;width:78px;line-height:1.1}
+#maplista button{flex:none;background:#3a2a16;border:1px solid #7a6238;border-radius:9px;min-height:40px;padding:4px 11px;font-weight:800;font-size:14px;color:var(--dim)}
+#maplista button.si{background:#3e5a22;border-color:#9fc46a;color:var(--ink)}
+#maplista button.on{outline:2px solid var(--gold);outline-offset:-2px;color:var(--ink)}
+@media(max-width:520px){#maplista .fila:first-child b{display:none}#maplista .fila:first-child button{flex:1 1 auto;padding:4px 5px;font-size:13px;min-height:44px}}
+#mapinfo{background:#2a1c0e;padding:8px 12px max(10px,env(safe-area-inset-bottom));max-height:34vh;overflow:auto}
 #mapinfo h3{margin:0;font-size:20px}
 #mapinfo .tipo{color:var(--gold);font-weight:800;font-size:13px}
 #mapinfo p{margin:6px 0}
@@ -191,8 +199,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pin.lockd circle{fill:#7a6a52}.pin.sel circle{stroke:#fff;stroke-width:3}
 </style>
 <div id="mapa">
-  <header><h2 class="disp">Modo historia</h2><button id="bVolver" class="bb volver" style="display:none">◀ Regresar al juego</button><button id="bMenu" class="bb" style="min-height:40px">Menú</button><div class="tabs"><button data-v="nea">Región NEA</button><button data-v="fsa" class="on">Formosa</button><button data-v="pue">Pueblos originarios</button></div></header>
+  <header><h2 class="disp">Modo historia</h2><button id="bVolver" class="bb volver" style="display:none">◀ Regresar al juego</button><button id="bMenu" class="bb" style="min-height:40px">Menú</button></header>
   <svg id="mapsvg" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="maplista"></div>
   <div id="mapinfo"></div>
 </div>
 <script>
@@ -1053,9 +1062,18 @@ function drawMapa() {
   document.querySelectorAll('#mapa .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === mapaVista));
   infoMapa();
 }
+// todo el modo historia en un solo lugar: lo que ya se juega, los pueblos originarios, los demás pueblos y la región
+function listaMapa() {
+  const orden = ['provincia', 'formosa', 'el-colorado'], T = CAMPANIAS.filter((c) => !c.irA);
+  const filas = [['Para jugar', T.filter((c) => c.habilitado).sort((a, b) => (orden.indexOf(a.id) + 99) % 99 - (orden.indexOf(b.id) + 99) % 99)], ['Pueblos originarios', T.filter((c) => c.nivel === 'pue' && !c.habilitado)], ['Más pueblos', T.filter((c) => c.nivel === 'fsa' && !c.habilitado)], ['Región NEA', T.filter((c) => c.nivel === 'nea' && !c.habilitado)]];
+  const prev = [...$('maplista').querySelectorAll('.fila')].map((f) => f.scrollLeft);
+  $('maplista').innerHTML = filas.filter((f) => f[1].length).map(([t, cs]) => `<div class="fila"><b>${t}</b>${cs.map((c) => `<button data-id="${c.id}" class="${c.habilitado ? 'si' : ''} ${c.id === mapaSel ? 'on' : ''}">${escH(c.nombre)}</button>`).join('')}</div>`).join('');
+  $('maplista').querySelectorAll('.fila').forEach((f, i) => { f.scrollLeft = prev[i] || 0; });
+}
+$('maplista').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mapaSel = b.dataset.id; snd('pick'); drawMapa(); });
 function infoMapa() {
-  const c = CAMPANIAS.find((x) => x.id === mapaSel && (x.nivel === mapaVista || (mapaVista === 'fsa' && x.nivel === 'pue'))) || CAMPANIAS.find((x) => x.nivel === mapaVista);
-  if (!c) return; mapaSel = c.id;
+  const c = CAMPANIAS.find((x) => x.id === mapaSel) || CAMPANIAS.find((x) => x.id === 'provincia');
+  mapaSel = c.id; listaMapa();
   const coord = `${Math.abs(c.lat).toFixed(2)}° S · ${Math.abs(c.lon).toFixed(2)}° O`;
   let hay = false; try { hay = CAMPS.includes(c.id) && !!localStorage.getItem(saveKey(c.id)); } catch (e) { }
   $('mapinfo').innerHTML = `<div class="tipo">${escH(c.tipo)} · ${escH(c.depto)}</div><h3 class="disp">${escH(c.nombre)} ${c.habilitado ? '<span class="open">Disponible</span>' : '<span class="lock pronto">Muy pronto</span>'}</h3>
@@ -1065,7 +1083,6 @@ function infoMapa() {
   const bj = $('bJugarCamp'); if (bj) bj.onclick = () => { if (c.irA) { mapaVista = c.irA; mapaSel = 'provincia'; drawMapa(); return; } jugar(c.id); }; const bn = $('bNueva'); if (bn) bn.onclick = () => jugar(c.id, true);
 }
 $('mapsvg').addEventListener('click', (e) => { const g2 = e.target.closest('.pin'); if (!g2) return; mapaSel = g2.dataset.id; snd('pick'); drawMapa(); });
-document.querySelectorAll('#mapa .tabs button').forEach((b) => b.onclick = () => { mapaVista = b.dataset.v; mapaSel = ''; drawMapa(); });
 $('bMenu').onclick = () => { $('mapa').classList.remove('on'); $('intro').classList.add('on'); if (G.flags.started) $('bCont').style.display = 'block'; };
 $('bVolver').onclick = () => { $('mapa').classList.remove('on'); renderMission(); snd('pick'); };
 function abrirMapa() { $('bVolver').style.display = G.flags.started ? '' : 'none'; $('mapa').classList.add('on'); drawMapa(); }
