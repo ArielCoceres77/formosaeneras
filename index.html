@@ -223,8 +223,9 @@ const CID = (() => { let c = HASH.get('c'); if (!CAMPS.includes(c)) { try { c = 
 const EC = CID === 'el-colorado', PRO = CID === 'provincia', CIU = CID === 'formosa';
 const CNOM = { 'el-colorado': 'El Colorado', provincia: 'Provincia de Formosa', formosa: 'Ciudad de Formosa' };
 const saveKey = (c) => c === 'el-colorado' ? 'ec-cronica-1' : 'fe-cronica-' + c;
-// longitud y latitud → mapa del juego. Provincia: 1 grado ≈ 221 × 243 unidades. Ciudad: 1 unidad ≈ 8 m, con la plaza en 26°11′05″ S 58°10′33″ O.
-const GEO = PRO ? { lon: -62.35, lat: -22.45, x: 40, y: 50, kx: 221, ky: 243 } : { lon: -58.175833, lat: -26.184722, x: 760, y: 560, kx: 12490, ky: 13850 };
+// longitud y latitud → mapa del juego. Provincia: 1 grado ≈ 442 × 486 unidades. Ciudad: 1 unidad ≈ 8 m, con la plaza en 26°11′05″ S 58°10′33″ O.
+const WS = PRO ? 2 : 1; // escala del mundo: la provincia mide el doble de ancho y de alto
+const GEO = PRO ? { lon: -62.35, lat: -22.45, x: 80, y: 100, kx: 442, ky: 486 } : { lon: -58.175833, lat: -26.184722, x: 760, y: 560, kx: 12490, ky: 13850 };
 const GP = (lon, lat) => [GEO.x + (lon - GEO.lon) * GEO.kx, GEO.y + (GEO.lat - lat) * GEO.ky];
 const toGeo = (x, y) => [GEO.lon + (x - GEO.x) / GEO.kx, GEO.lat - (y - GEO.y) / GEO.ky];
 function gms(v, seg) { let s = Math.round(Math.abs(v) * 3600); const d = Math.floor(s / 3600); s -= d * 3600; const m = Math.floor(s / 60); s -= m * 60; return `${d}°${String(m).padStart(2, '0')}′` + (seg ? `${String(s).padStart(2, '0')}″` : ''); }
@@ -255,19 +256,20 @@ const vis = (nx, ny) => nx * SA + ny * CA > 0.02;
 // ====================== the land: the Bermejo runs along the west and the south ======================
 const RC_EC = [[-120, 60], [40, 40], [150, 70], [235, 150], [205, 265], [95, 330], [78, 430], [175, 480], [292, 460], [338, 540], [306, 640], [330, 745], [430, 825], [560, 880], [700, 905], [830, 965], [950, 1080], [1080, 1180], [1300, 1260]];
 const RC = PRO ? FORMOSA.map(([a, b]) => GP(a, b)) : CIU ? [[1500, -350], [1400, -100], [1270, 150], [1120, 330], [1020, 480], [985, 620], [1010, 780], [1090, 950], [1230, 1120], [1420, 1300], [1600, 1450]] : RC_EC;
-const RSUB = PRO ? 3 : 16, RW = PRO ? 5 : 27, RIACHO = [[-300, 60], [-60, 150], [140, 130], [330, 215], [520, 205], [700, 270], [900, 285], [1115, 345]], LAG = { x: 800, y: 862, a: 88, b: 46 };
+const RSUB = PRO ? 3 : 16, RW = PRO ? 9 : 27, RIACHO = [[-300, 60], [-60, 150], [140, 130], [330, 215], [520, 205], [700, 270], [900, 285], [1115, 345]], LAG = { x: 800, y: 862, a: 88, b: 46 };
 const enY = (A, x) => { for (let i = 1; i < A.length; i++) if (x <= A[i][0]) return lerp(A[i - 1][1], A[i][1], clamp((x - A[i - 1][0]) / (A[i][0] - A[i - 1][0]))); return A[A.length - 1][1]; };
 const enX = (A, y) => { for (let i = 1; i < A.length; i++) if (y <= A[i][1]) return lerp(A[i - 1][0], A[i][0], clamp((y - A[i - 1][1]) / (A[i][1] - A[i - 1][1]))); return A[A.length - 1][0]; };
 // el río Paraguay aguas arriba de la boca del Pilcomayo, y Villa Occidental sobre su margen derecha
-const PN = [[-57.95, -21.4], [-57.85, -22.3], [-57.5, -23.3], [-57.25, -24.0], [-57.3, -24.5], [-57.46, -24.85], [-57.49, -25.09], [-57.62, -25.24], [-57.7, -25.321]].map(([a, b]) => GP(a, b)), VO = [1096, 688];
+const PN = [[-57.95, -21.4], [-57.85, -22.3], [-57.5, -23.3], [-57.25, -24.0], [-57.3, -24.5], [-57.46, -24.85], [-57.49, -25.09], [-57.62, -25.24], [-57.7, -25.321]].map(([a, b]) => GP(a, b)), VO = [2192, 1376];
 const RIV = (() => { const out = []; for (let i = 0; i < RC.length - 1; i++) { const p0 = RC[Math.max(0, i - 1)], p1 = RC[i], p2 = RC[i + 1], p3 = RC[Math.min(RC.length - 1, i + 2)];
   for (let s = 0; s < RSUB; s++) { const u = s / RSUB, u2 = u * u, u3 = u2 * u, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3); out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
   out.push(RC[RC.length - 1]); return out; })();
 function rDist(x, y) { let d = 1e9, bi = 0; RIV.forEach((p, i) => { const e = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (e < d) { d = e; bi = i; } }); return { d: Math.sqrt(d), i: bi }; }
 function northOf(i, off) { const a = RIV[Math.max(0, i - 1)], b = RIV[Math.min(RIV.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; let nx = dy / m, ny = -dx / m; const p = RIV[i]; if (EC ? ny > 0 : !northSide(p[0] + nx * (RW + 4), p[1] + ny * (RW + 4))) { nx = -nx; ny = -ny; } return [p[0] + nx * off, p[1] + ny * off, dx / m, dy / m]; }
-const LANDI = PRO ? rDist(...GP(-58.158, -26.184)).i : CIU ? rDist(985, 560).i : rDist(480, 815).i, PIER_FSA = northOf(LANDI, PRO ? 10 : 30), VAPOR = { ini: 26, xm: 42, xo: 56, xf: LANDI };
-let PIER = PRO ? [1100, 697] : PIER_FSA;
-const VIAJE = PRO ? [[1112, 692], ...PN.slice(-2), ...RIV.slice(rDist(...PN[PN.length - 1]).i, LANDI + 1)] : [];
+const LANDI = PRO ? rDist(...GP(-58.158, -26.184)).i : CIU ? rDist(985, 560).i : rDist(480, 815).i, PIER_FSA = northOf(LANDI, PRO ? 15 : 30), VAPOR = { ini: 26, xm: 42, xo: 56, xf: LANDI };
+const MUELLE_VO = [2224, 1384], PIER_VO = [2205, 1392];
+let PIER = PRO ? PIER_VO : PIER_FSA;
+const VIAJE = PRO ? [MUELLE_VO, ...PN.slice(-2), ...RIV.slice(rDist(...PN[PN.length - 1]).i, LANDI + 1)] : [];
 const BRIDGE = (() => { const r = rDist(790, 950); const p = RIV[r.i]; return { x: 790, y0: p[1] - 40, y1: p[1] + 40 }; })();
 // the Bermejo is deep and fast: nobody walks into it. Water and which bank a point is on.
 function northSide(x, y) { if (PRO) return pip(x, y, RIV); if (CIU) return x < enX(RIV, y) && y > enY(RIACHO, x) + 9;
@@ -275,27 +277,27 @@ function northSide(x, y) { if (PRO) return pip(x, y, RIV); if (CIU) return x < e
   const X = 600, Y = 450; let n = 0; for (let i = 0; i < RIV.length - 1; i++) { const [ax, ay] = RIV[i], [bx, by] = RIV[i + 1];
     const d1 = (bx - ax) * (y - ay) - (by - ay) * (x - ax), d2 = (bx - ax) * (Y - ay) - (by - ay) * (X - ax), d3 = (X - x) * (ay - y) - (Y - y) * (ax - x), d4 = (X - x) * (by - y) - (Y - y) * (bx - x);
     if ((d1 > 0) !== (d2 > 0) && (d3 > 0) !== (d4 > 0)) n++; } return n % 2 === 0; }
-const zonaVO = (x, y) => Math.hypot(x - VO[0], y - VO[1]) < 190 && !pip(x, y, RIV) && x < enX(PN, y) - 9 && rDist(x, y).d > 9;
+const zonaVO = (x, y) => Math.hypot(x - VO[0], y - VO[1]) < 330 && !pip(x, y, RIV) && x < enX(PN, y) - 13 && rDist(x, y).d > 13;
 const enLag = (x, y, m = 0) => CIU && ((x - LAG.x) / (LAG.a + m)) ** 2 + ((y - LAG.y) / (LAG.b + m)) ** 2 < 1;
-function isWater(x, y) { if (PRO && Math.hypot(x - PIER[0], y - PIER[1]) < 12) return false; if (faseVO()) return !zonaVO(x, y); const r = rDist(x, y); if (r.d > RW) return !northSide(x, y); return Math.hypot(x - PIER[0], y - PIER[1]) > 16; }
+function isWater(x, y) { if (PRO && Math.hypot(x - PIER[0], y - PIER[1]) < 18) return false; if (faseVO()) return !zonaVO(x, y); const r = rDist(x, y); if (r.d > RW) return !northSide(x, y); return Math.hypot(x - PIER[0], y - PIER[1]) > 16; }
 function landTarget(x, y) { if (enLag(x, y, 6)) return [x, LAG.y - LAG.b - 12]; if (!isWater(x, y)) return [x, y]; if (faseVO()) return VO.slice(); if (CIU && x < enX(RIV, y)) return [x, enY(RIACHO, x) + 24]; const q = northOf(rDist(x, y).i, RW + 7); return [q[0], q[1]]; }
 const X_SM = 584, Y_OLD = 764, X_RP1 = 790, JN = { x: 600, y: 270 }, GX = (i) => 440 + 48 * i, GY = (j) => 400 + 52 * j;
 
-const TER = { min: -300, size: 1700, px: 2400 };
+const TER = { min: -300 * WS, size: 1700 * WS, px: PRO ? 3200 : 2400 };
 const terrain = document.createElement('canvas'); terrain.width = terrain.height = TER.px;
 { const c = terrain.getContext('2d'), k = TER.px / TER.size; c.scale(k, k); c.translate(-TER.min, -TER.min);
   c.fillStyle = '#6a843c'; c.fillRect(TER.min, TER.min, TER.size, TER.size);
   const r = rng(101), gr = ['#5f7a33', '#7a9444', '#6b8a3c', '#83994a', '#56722f', '#8c9a52', '#74883f', '#9aa25a'];
-  for (let i = 0; i < 8000; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size, rad = 4 + r() * 24; c.globalAlpha = 0.1 + r() * 0.18; c.fillStyle = gr[(r() * gr.length) | 0]; c.beginPath(); c.ellipse(x, y, rad, rad * (0.5 + r() * 0.5), r() * TAU, 0, TAU); c.fill(); }
-  for (let i = 0; i < 36; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size; if (x > 380 && x < 1080 && y > 200 && y < 900) continue; c.globalAlpha = 0.35; c.fillStyle = '#4c6530'; c.beginPath(); c.ellipse(x, y, 40 + r() * 50, 25 + r() * 30, r() * TAU, 0, TAU); c.fill(); }
+  for (let i = 0; i < 8000 * WS; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size, rad = 4 + r() * 24; c.globalAlpha = 0.1 + r() * 0.18; c.fillStyle = gr[(r() * gr.length) | 0]; c.beginPath(); c.ellipse(x, y, rad, rad * (0.5 + r() * 0.5), r() * TAU, 0, TAU); c.fill(); }
+  for (let i = 0; i < 36; i++) { const x = TER.min + r() * TER.size, y = TER.min + r() * TER.size; if (!PRO && x > 380 && x < 1080 && y > 200 && y < 900) continue; c.globalAlpha = 0.35; c.fillStyle = '#4c6530'; c.beginPath(); c.ellipse(x, y, 40 + r() * 50, 25 + r() * 30, r() * TAU, 0, TAU); c.fill(); }
   const path = () => { c.beginPath(); RIV.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
   c.lineJoin = c.lineCap = 'round';
   const tr = (A, w, col, a = 1) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); A.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); };
   if (PRO) { // el este húmedo y verde, el oeste seco; los países y provincias vecinas, más apagados
-    path(); c.closePath(); c.save(); c.clip(); const gd = c.createLinearGradient(40, 0, 1100, 0); gd.addColorStop(0, 'rgba(186,152,84,0.62)'); gd.addColorStop(0.45, 'rgba(150,146,72,0.32)'); gd.addColorStop(1, 'rgba(74,128,58,0.3)'); c.globalAlpha = 1; c.fillStyle = gd; c.fillRect(-300, -300, 1700, 1700); c.restore();
-    c.beginPath(); c.rect(-300, -300, 1700, 1700); RIV.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = 'rgba(38,46,40,0.5)'; c.fill('evenodd');
+    path(); c.closePath(); c.save(); c.clip(); const gd = c.createLinearGradient(80, 0, 2200, 0); gd.addColorStop(0, 'rgba(186,152,84,0.62)'); gd.addColorStop(0.45, 'rgba(150,146,72,0.32)'); gd.addColorStop(1, 'rgba(74,128,58,0.3)'); c.globalAlpha = 1; c.fillStyle = gd; c.fillRect(TER.min, TER.min, TER.size, TER.size); c.restore();
+    c.beginPath(); c.rect(TER.min, TER.min, TER.size, TER.size); RIV.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = 'rgba(38,46,40,0.5)'; c.fill('evenodd');
     const a = 57 * RSUB, b = 84 * RSUB, sur = [...RIV.slice(a, b + 1), ...[[-58.45, -27.0], [-58.62, -27.28], [-58.75, -27.9]].map((q) => GP(...q))];
-    for (const [A, w, col] of [[RIV.slice(0, a + 1), 5, '#b39a68'], [RIV.slice(b), 7, '#a85f38'], [sur, 12, '#7f8a5c'], [PN, 12, '#7f8a5c']]) { tr(A, w + 5, '#a88a55', 0.6); tr(A, w, col); }
+    for (const [A, w, col] of [[RIV.slice(0, a + 1), 9, '#b39a68'], [RIV.slice(b), 12, '#a85f38'], [sur, 19, '#7f8a5c'], [PN, 19, '#7f8a5c']]) { tr(A, w + 7, '#a88a55', 0.6); tr(A, w, col); }
     tr([RIV[RIV.length - 1], RIV[0]], 3, '#e9b95c', 0.9); }
   else if (CIU) { tr(RIACHO, 24, '#a88a55', 0.55); tr(RIACHO, 11, '#7f7a50'); tr(RIACHO, 5, '#8f8a5e');
     c.globalAlpha = 0.6; c.fillStyle = '#a88a55'; c.beginPath(); c.ellipse(LAG.x, LAG.y, LAG.a + 8, LAG.b + 7, 0, 0, TAU); c.fill(); c.globalAlpha = 1; c.fillStyle = '#5f7f78'; c.beginPath(); c.ellipse(LAG.x, LAG.y, LAG.a, LAG.b, 0, 0, TAU); c.fill(); c.globalAlpha = 0.35; c.fillStyle = '#8fb0a4'; c.beginPath(); c.ellipse(LAG.x - 12, LAG.y - 8, LAG.a * 0.6, LAG.b * 0.45, 0, 0, TAU); c.fill();
@@ -306,15 +308,15 @@ const terrain = document.createElement('canvas'); terrain.width = terrain.height
 
 // ====================== the monte ======================
 const TREES = []; { const r = rng(77);
-  for (let gx = -250; gx < 1350; gx += 18) for (let gy = -250; gy < 1350; gy += 18) {
-    const x = gx + (r() - 0.5) * 14, y = gy + (r() - 0.5) * 14, d = noise(x * 0.011 + 3) * 0.55 + noise(y * 0.013 + 41) * 0.45;
-    if (d < (PRO ? 0.42 : 0.36) || rDist(x, y).d < (PRO ? 10 : 34) || Math.hypot(x - PIER[0], y - PIER[1]) < 26) continue;
-    if (PRO && Math.abs(x - enX(PN, y)) < 14 && y < 750) continue; if (CIU && (enLag(x, y, 8) || Math.abs(y - enY(RIACHO, x)) < 13)) continue;
+  const paso = PRO ? 24 : 18; for (let gx = -250 * WS; gx < 1350 * WS; gx += paso) for (let gy = -250 * WS; gy < 1350 * WS; gy += paso) {
+    const x = gx + (r() - 0.5) * 14, y = gy + (r() - 0.5) * 14, d = noise(x / WS * 0.011 + 3) * 0.55 + noise(y / WS * 0.013 + 41) * 0.45;
+    if (d < (PRO ? 0.4 : 0.36) || rDist(x, y).d < (PRO ? 16 : 34) || Math.hypot(x - PIER[0], y - PIER[1]) < 26) continue;
+    if (PRO && Math.abs(x - enX(PN, y)) < 20 && y < 1500) continue; if (PRO && !northSide(x, y) && !zonaVO(x, y) && (gx / 24 + gy / 24) % 2) continue; if (CIU && (enLag(x, y, 8) || Math.abs(y - enY(RIACHO, x)) < 13)) continue;
     TREES.push({ id: TREES.length, x, y, s: 0.8 + r() * 0.6, palm: r() < 0.17, hue: (r() * 4) | 0, wood: 25, fell: 0, seed: r() }); } }
 const treeGrid = new Map(); const TK = (x, y) => (Math.floor(x / 60)) + ',' + (Math.floor(y / 60));
 TREES.forEach((t) => { t.north = northSide(t.x, t.y); t.vo = PRO && zonaVO(t.x, t.y); const k = TK(t.x, t.y); if (!treeGrid.has(k)) treeGrid.set(k, []); treeGrid.get(k).push(t); });
 function treesNear(x, y, r) { const out = []; for (let i = Math.floor((x - r) / 60); i <= Math.floor((x + r) / 60); i++) for (let j = Math.floor((y - r) / 60); j <= Math.floor((y + r) / 60); j++) { const a = treeGrid.get(i + ',' + j); if (a) for (const t of a) if (!t.fell && Math.hypot(t.x - x, t.y - y) < r) out.push(t); } return out; }
-function nearestTree(x, y) { for (const r of [60, 140, 300, 700, 1600]) { const a = treesNear(x, y, r).filter((t) => faseVO() ? t.vo : t.north); if (a.length) { a.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y)); return a[0]; } } return null; }
+function nearestTree(x, y) { for (const r of [60, 140, 300, 700, 1600, 3200]) { const a = treesNear(x, y, r).filter((t) => faseVO() ? t.vo : t.north); if (a.length) { a.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y)); return a[0]; } } return null; }
 
 // ====================== building types ======================
 const BT = {
@@ -427,9 +429,9 @@ const DEP = [
   ['Laishi', 'Laishí', '3.480', 'este'], ['Matacos', 'Ingeniero Juárez', '4.431', 'oeste'], ['Pirane', 'Pirané', '8.425', 'centro-este'], ['Pilagas', 'Espinillo', '3.041', 'centro-este']];
 const DN = { 'Ramon Lista': 'Ramón Lista', Laishi: 'Laishí', Pirane: 'Pirané', Pilagas: 'Pilagás' }, dnom = (n) => DN[n] || n;
 function irA(k) { const c = COMUNIDADES.find((q) => q[1] === k), [x, y] = GP(c[2], c[3]); const s = selected(), vs = s.length ? s : G.V.slice().sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y)).slice(0, 2);
-  vs.forEach((v, i) => { v.task = 'move'; v.tx = x + 10 + i * 5; v.ty = y + 20; v.tgt = null; }); G.sel = []; toast(`Salen de viaje hacia las ${BT[c[0]].n}`); flyTo(vs[0] ? vs[0].x : x, vs[0] ? vs[0].y : y, 1.6); return false; }
+  vs.forEach((v, i) => { v.task = 'move'; v.tx = x + 10 + i * 5; v.ty = y + 24; v.tgt = null; }); G.sel = []; toast(`Salen de viaje hacia las ${BT[c[0]].n}`); flyTo(vs[0] ? vs[0].x : x, vs[0] ? vs[0].y : y, 1.6); return false; }
 function explorar(k) { G.flags[k] = G.t; const i = VAPOR[k]; toast(`El Resguardo navega hacia ${{ xm: 'Monte Claro', xo: 'Orange', xf: 'la Vuelta Formosa' }[k]}`); flyTo(RIV[i][0] - 30, RIV[i][1], 3); return true; }
-const at = (lon, lat) => { const p = GP(lon, lat); return [Math.round(p[0]), Math.round(p[1])]; };
+const at = (lon, lat) => { const p = GP(lon, lat); return [Math.round(p[0] / WS), Math.round(p[1] / WS)]; };
 
 const M_PRO = [
   { y: '1876', t: 'Un límite en el río', s: 'Villa Occidental · 3 de febrero de 1876', goals: [['res', 'w', 40, 'Juntá 40 de madera talando el monte'], ['obra', 0, 'Marcá el límite a la vera del río Paraguay']],
@@ -480,6 +482,10 @@ const M_PRO = [
     builds: [['votar', 850, 900, { w: 35 }, 'Mesa de votación, Formosa'], ['votar', ...at(-60.72, -24.58), { w: 35 }, 'Mesa de votación, Las Lomitas'], ['votar', ...at(-61.853, -23.82), { w: 35 }, 'Mesa de votación, Ingeniero Juárez']],
     fact: 'Con el retorno de la democracia, en 1983 asumió la fórmula Floro Bogado–Lisvel Rivira, el primer gobierno constitucional de la provincia que completó su mandato. La Constitución Provincial se reformó en 1991 y en 2003.',
     q: ['Había gobiernos elegidos desde 1958, pero recién el de 1983 llegó al final del mandato. ¿Qué pasaba antes?', ['Que los mandatos duraban un solo año', 'Que golpes e intervenciones los interrumpían', 'Que los gobernadores se mudaban a Chaco'], 1, 'Votar no alcanza: también hace falta que se respete lo votado hasta el final del mandato.'], cam: [500, 640], z: 0.62 },
+  { y: '1993', t: 'El último tren', s: 'Mayo de 1993 · ferrocarril Formosa–Embarcación', ult: 1, goals: [['flag', 'findetren', 'Acompañá el último viaje del tren']], builds: [],
+    actions: [['ultimo', 'Despedir el último tren', {}, () => { toast('El tren sale de Embarcación hacia Formosa por última vez'); return true; }]],
+    fact: 'En mayo de 1993, el tren de pasajeros Formosa–Embarcación hizo su último viaje. Cerraron las estaciones y muchos ferroviarios se quedaron sin trabajo. Según el Museo Ferroviario Municipal de Formosa, por esa vía se siguió llevando petróleo hasta 2002. La vía sigue en el mapa, pero ya no pasa ningún tren.',
+    q: ['Muchos pueblos habían crecido alrededor de la estación. ¿Qué perdieron cuando el tren dejó de pasar?', ['Solo un lugar para sacarse fotos', 'El río que les traía el agua', 'Trabajo, movimiento y una manera de viajar'], 2, 'El tren traía gente, encomiendas y empleo. Sin él, los pueblos quedaron más aislados.'], cam: [660, 760], z: 0.8 },
   { y: '2003', t: 'La Reparación Histórica', s: '28 de mayo de 2003', goals: [['obra', 0, 'Obra de infraestructura en el centro'], ['obra', 1, 'Obra de infraestructura en el oeste']],
     builds: [['obra', ...at(-60.3, -24.8), { w: 70, f: 30 }, 'Infraestructura, centro'], ['obra', ...at(-61.24, -24.18), { w: 70, f: 30 }, 'Infraestructura, oeste']],
     fact: 'El 28 de mayo de 2003, la Nación y la Provincia firmaron el Acuerdo de Reparación Histórica, para revertir las asimetrías de infraestructura e inversión que Formosa arrastraba. Las obras que levantás en el juego son representativas.',
@@ -525,6 +531,10 @@ const M_CIU = [
     builds: [['unaf', 400, 492, { w: 150, f: 50 }]],
     fact: 'En 1988 se creó la Universidad Nacional de Formosa, con la Ley 23.631.',
     q: ['La UNaF nació por una ley nacional. ¿Quién tuvo que aprobarla?', ['El Concejo Deliberante de la ciudad', 'El gobierno de la provincia del Chaco', 'El Congreso de la Nación'], 2, 'Las leyes nacionales salen del Congreso. Por eso la universidad es «Nacional», aunque su sede esté en Formosa.'], cam: [440, 500], z: 2.6 },
+  { y: '1993', t: 'El último tren', s: 'Mayo de 1993 · ferrocarril Formosa–Embarcación', ult: 1, goals: [['flag', 'findetren', 'Acompañá el último viaje del tren']], builds: [],
+    actions: [['ultimo', 'Despedir el último tren', {}, () => { toast('El tren sale de Embarcación hacia Formosa por última vez'); return true; }]],
+    fact: 'En mayo de 1993, el tren de pasajeros Formosa–Embarcación hizo su último viaje. Cerraron las estaciones y muchos ferroviarios se quedaron sin trabajo. Según el Museo Ferroviario Municipal de Formosa, por esa vía se siguió llevando petróleo hasta 2002. La vía sigue en la ciudad, pero ya no llega ningún tren.',
+    q: ['Muchos pueblos habían crecido alrededor de la estación. ¿Qué perdieron cuando el tren dejó de pasar?', ['Solo un lugar para sacarse fotos', 'El río que les traía el agua', 'Trabajo, movimiento y una manera de viajar'], 2, 'El tren traía gente, encomiendas y empleo. Sin él, los pueblos quedaron más aislados.'], cam: [560, 440], z: 2.4 },
   { y: '2003', t: 'La Costanera', s: '23 de mayo de 2003', goals: [['obra', 0, 'Construí la Costanera sobre el río Paraguay']],
     builds: [['costanera', 938, 560, { w: 130, f: 40 }, 'Costanera de Formosa']],
     fact: 'El 23 de mayo de 2003 se inauguró la Costanera de Formosa. Cinco días después, el 28 de mayo, la Nación y la Provincia firmaron el Acuerdo de Reparación Histórica.',
@@ -535,6 +545,8 @@ const M_CIU = [
     q: ['En 1882 había 441 habitantes y en 2022, 264.452. ¿Cuántas veces más grande es la población?', ['Unas 60 veces', 'Unas 600 veces', 'Unas 6.000 veces'], 1, '264.452 dividido 441 da casi 600. En 140 años, por cada habitante de 1882 hoy hay unos 600.'], cam: [640, 560], z: 1.7 },
 ];
 let G;
+// las obras de la provincia están anotadas en la escala original del mundo: acá se llevan a la actual
+M_PRO.forEach((m) => { (m.builds || []).forEach((b) => { b[1] *= 2; b[2] *= 2; }); m.cam = m.cam.map((v) => v * 2); if (m.z < 1.2) m.z /= 2; });
 const M = PRO ? M_PRO : CIU ? M_CIU : M_EC;
 const obraHecha = (i) => { const o = M[G.m] && M[G.m].builds[i]; return !!o && G.B.some((b) => b.done && b.k === o[0] && Math.hypot(b.x - o[1], b.y - o[2]) < 4); };
 const nomB = (b) => b.n || BT[b.k].n;
@@ -544,6 +556,7 @@ const FIN = EC ? '2026' : M[M.length - 1].y;
 const faseVO = () => PRO && !(G && G.flags.llego);
 function evacuar() { G.flags.pas = Math.max(3, G.V.length); G.V = []; G.sel = []; G.B = G.B.filter((b) => b.k === 'hito' || BT[b.k].com); snd('build'); toast('Todos a bordo: Villa Occidental queda atrás'); return true; }
 function pasoCamp() {
+  if (G.flags.ultimo && !G.flags.findetren) { const q = trenPos(); if (q) { cam.x = lerp(cam.x, q.x, 0.12); cam.y = lerp(cam.y, q.y, 0.12); if (PRO) cam.z = lerp(cam.z, 1, 0.05); G.fly = null; revealAt(q.x, q.y, 80); } if (G.t - G.flags.ultimo >= 14) { G.flags.findetren = G.t; toast('El tren no vuelve a salir. Queda la vía'); } }
   if (PRO) {
     if (G.flags.evac && !G.flags.llego) { const k = (G.t - G.flags.evac) / 9, q = along(VIAJE, ease(clamp(k))); cam.x = q.x; cam.y = q.y; cam.z = lerp(cam.z, 2.4, 0.05); G.fly = null; revealAt(q.x, q.y, 90);
       if (k >= 1) { G.flags.llego = G.t; PIER = PIER_FSA; addB('muelle', PIER[0], PIER[1], true); for (let i = 0; i < G.flags.pas; i++) addV(PIER[0] - 6 - i * 2, PIER[1]); G.V.forEach((v) => { v.task = 'chop'; }); revealAt(PIER[0], PIER[1], 150); toast('Desembarco en la barranca de Formosa'); } }
@@ -558,6 +571,14 @@ function tocarDepto(w) { const [lo, la] = toGeo(w.x, w.y), hit = DEPTOS.find((d)
   if (!hit) return toast('Tocá adentro de la provincia'); if (hit[0] === D[0]) { G.flags.ub = i + 1; snd('ok'); toast(`¡Bien! ${dnom(D[0])}: cabecera ${D[1]}, ${D[2]} km²`); } else { snd('bad'); toast(`Ese no es. ${dnom(D[0])} está en el ${D[3]}`); } }
 // ---- dibujos propios ----
 const VIA = (() => { let t = 0; const c = [0]; for (let i = 1; i < TREN.length; i++) { t += Math.hypot(TREN[i][0] - TREN[i - 1][0], TREN[i][1] - TREN[i - 1][1]); c.push(t); } return c.map((v) => v / t); })();
+// el tren circula hasta la misión de 1993; después quedan la vía y las estaciones, sin trenes
+const M_ULT = M.findIndex((m) => m.ult), VIA_CIU = [[-300, 250], [200, 330], [470, 400], [596, 419]];
+const finTren = () => M_ULT > 0 && (!!G.flags.findetren || G.m > M_ULT);
+function trenPos() { if (EC || finTren()) return null; const f = G.flags.ultimo; let A, u, dir = 1;
+  if (f) { A = PRO ? TREN.slice().reverse() : VIA_CIU; u = clamp((G.t - f) / 14) * 0.98; }
+  else if (PRO) { const v = viaHasta(); if (G.m < 7 || !v || count('estacion') < 2) return null; const w = (G.t * 0.04) % 2; dir = w < 1 ? 1 : -1; A = TREN; u = v * (0.04 + 0.94 * (w < 1 ? w : 2 - w)); }
+  else { if (G.m < 6) return null; const w = (G.t * 0.05) % 2; dir = w < 1 ? 1 : -1; A = VIA_CIU; u = 0.98 * (w < 1 ? w : 2 - w); }
+  const q = along(A, u); q.dir = dir; return q; }
 function viaHasta() { if (!PRO) return 0; if (G.m > 8) return 1; const n = count('estacion'); return n ? VIA[TREN_EST[Math.min(3, n - 1)]] : 0; }
 function sueloCamp(road) {
   if (PRO) {
@@ -565,11 +586,11 @@ function sueloCamp(road) {
     for (let lo = -63; lo <= -57; lo++) lin(GP(lo, -21.3), GP(lo, -27.9), 'rgba(255,255,255,0.13)', fz, []); for (let la = -22; la >= -27; la--) lin(GP(-63.8, la), GP(-56.3, la), 'rgba(255,255,255,0.13)', fz, []);
     lin(GP(-63.8, -23.44), GP(-56.3, -23.44), 'rgba(233,185,92,0.6)', 1.6 * fz, [9 * fz, 7 * fz]);
     if (G.m >= M.length - 1) { const n = G.flags.ub || 0; DEPTOS.forEach(([nm, pts]) => { g.beginPath(); pts.forEach((p, i) => { const q = GP(p[0], p[1]); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); if (DEP.slice(0, n).some((d) => d[0] === nm)) { g.fillStyle = 'rgba(159,196,106,0.4)'; g.fill(); } g.strokeStyle = '#f3e6c4'; g.lineWidth = 2 * fz; g.stroke(); }); }
-    const v = viaHasta(); if (v > 0) { const pts = [TREN[0]]; for (let i = 1; i < TREN.length && VIA[i] <= v + 1e-6; i++) pts.push(TREN[i]); const wd = Math.max(1, 0.8 / cam.z); road(pts, 4.4 * wd, '#6a5a44'); road(pts, 2.6 * wd, '#3a342c'); g.setLineDash([1.4 * wd, 3 * wd]); g.lineCap = 'butt'; road(pts, 1.8 * wd, '#b9ad97'); g.setLineDash([]); }
+    const v = viaHasta(); if (v > 0) { const pts = [TREN[0]]; for (let i = 1; i < TREN.length && VIA[i] <= v + 1e-6; i++) pts.push(TREN[i]); const wd = Math.max(1, 0.8 / cam.z), fin = finTren(); road(pts, 4.4 * wd, fin ? '#76804a' : '#6a5a44'); road(pts, 2.6 * wd, fin ? '#6b4a34' : '#3a342c'); g.setLineDash([1.4 * wd, 3 * wd]); g.lineCap = 'butt'; road(pts, 1.8 * wd, fin ? '#8f7a5a' : '#b9ad97'); g.setLineDash([]); }
   } else if (CIU) {
     const pv = G.m >= 6 ? '#8c8a84' : '#a78f66';
     if (G.m >= 3) { for (let i = 0; i <= 6; i++) road([[592 + 48 * i, 378], [592 + 48 * i, 690]], 6, pv); for (let j = 0; j <= 6; j++) road([[592, 378 + 52 * j], [880, 378 + 52 * j]], j === 3 ? 10 : 6, pv); road([[PIER[0], PIER[1]], [880, 534]], 9, pv); }
-    if (G.m >= 5) { const pts = [[600, 420], [470, 400], [200, 330], [-300, 250]]; road(pts, 6, '#6a5a44'); road(pts, 3.4, '#3a342c'); }
+    if (G.m >= 5) { const pts = [[600, 420], [470, 400], [200, 330], [-300, 250]]; const fin = finTren(); road(pts, 6, fin ? '#76804a' : '#6a5a44'); road(pts, 3.4, fin ? '#6b4a34' : '#3a342c'); }
     if (G.m >= 6) road([[592, 534], [-300, 534]], 10, pv);
     if (G.m === 7) { const k = Math.min(1, (G.t - (G.flags.agua || (G.flags.agua = G.t))) / 8) * (1 - 0.5 * M[7].builds.filter((_, i) => obraHecha(i)).length); if (k > 0) { g.globalAlpha = 0.55; g.strokeStyle = '#a08a5c'; g.lineWidth = 58 + 95 * k + Math.sin(G.t * 1.3) * 2; g.lineJoin = 'round'; g.beginPath(); RIV.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.globalAlpha = 1; } }
     for (const b of G.B) { const pr = b.p / BT[b.k].work;
@@ -592,9 +613,10 @@ function rotulosCamp(L) { // [x, y, texto, color]
     p(-61.05, -23.42, 'Río Pilcomayo', rio); p(-61.0, -25.05, 'Río Bermejo', rio); p(-57.72, -26.62, 'Río Paraguay', rio); p(-59.3, -23.6, 'PARAGUAY', '#cfd6b8'); p(-61.0, -25.9, 'CHACO', '#cfd6b8'); p(-62.85, -23.6, 'SALTA', '#cfd6b8'); p(-60.4, -23.37, 'Trópico de Capricornio', '#ffd98a');
     for (let lo = -62; lo <= -58; lo++) p(lo, -22.1, `${-lo}° O`, '#c9cdb8'); for (let la = -23; la >= -27; la--) p(-63.1, la, `${-la}° S`, '#c9cdb8');
     p(-57.4, -25.02, G.flags.llego ? 'Villa Hayes (antes Villa Occidental)' : 'Villa Occidental'); if (G.flags.llego) p(-58.05, -26.24, 'Formosa'); if (G.m >= 7) for (const [n, i, t] of [[1, 2, 'Pirané'], [2, 4, 'Comandante Fontana'], [3, 8, 'Las Lomitas']]) if (count('estacion') > n || G.m > 7) L.push([TREN[i][0], TREN[i][1] + 10, t]);
+    if (finTren()) L.push([(TREN[8][0] + TREN[9][0]) / 2, (TREN[8][1] + TREN[9][1]) / 2, 'Vía sin trenes desde 1993', '#d8b48a']);
     if (G.m > 8) { L.push([TREN[10][0], TREN[10][1] + 10, 'Ingeniero Juárez']); L.push([TREN[9][0], TREN[9][1] + 10, 'Laguna Yema']); }
     if (G.m >= M.length - 1) DEP.slice(0, G.flags.ub || 0).forEach((d) => { const c = DEPTOS.find((q) => q[0] === d[0])[2]; p(c[0], c[1], dnom(d[0]).toUpperCase(), '#fff'); });
-  } else if (CIU) { L.push([1000, 690, 'Río Paraguay', '#a8dcf4'], [1215, 560, 'Alberdi (Paraguay)', '#cfd6b8'], [430, 195, 'Riacho Formosa', '#a8dcf4'], [LAG.x, LAG.y, 'Laguna de los Indios', '#a8dcf4']); if (G.flags.xm && G.m === 0) L.push([RIV[VAPOR.xm][0] - 45, RIV[VAPOR.xm][1], 'Monte Claro']); if (G.flags.xo && G.m === 0) L.push([RIV[VAPOR.xo][0] - 45, RIV[VAPOR.xo][1], 'Orange']); if (G.m >= 5) L.push([200, 318, 'Vía a Las Lomitas']); }
+  } else if (CIU) { L.push([1000, 690, 'Río Paraguay', '#a8dcf4'], [1215, 560, 'Alberdi (Paraguay)', '#cfd6b8'], [430, 195, 'Riacho Formosa', '#a8dcf4'], [LAG.x, LAG.y, 'Laguna de los Indios', '#a8dcf4']); if (G.flags.xm && G.m === 0) L.push([RIV[VAPOR.xm][0] - 45, RIV[VAPOR.xm][1], 'Monte Claro']); if (G.flags.xo && G.m === 0) L.push([RIV[VAPOR.xo][0] - 45, RIV[VAPOR.xo][1], 'Orange']); if (G.m >= 5) L.push([200, 318, finTren() ? 'Vía sin trenes desde 1993' : 'Vía a Las Lomitas']); }
 }
 function jugar(id, nueva) { if (G.flags.started) save(); try { localStorage.setItem('fe-campania', id); } catch (e) { }
   if (id !== CID) { location.hash = `c=${id}&ir=${nueva ? 'nueva' : 'seguir'}`; location.reload(); return; }
@@ -632,10 +654,10 @@ function clearAround(b) { const T = BT[b.k], r = Math.max(T.w, T.d) * 0.7 + 6; f
 function addV(x, y) { const v = { x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, task: 'idle', tx: x, ty: y, carry: 0, ct: null, tgt: null, ph: Math.random() * 9, off: Math.random(), col: ['#cfc4a8', '#a07a50', '#6a7a8a', '#d8cdb0', '#8a6a4a', '#e9e2d0'][(Math.random() * 6) | 0], dress: Math.random() < 0.4, timer: 0 }; G.V.push(v); return v; }
 
 // ====================== fog of war ======================
-const fogC = document.createElement('canvas'); fogC.width = fogC.height = 340; const fg = fogC.getContext('2d');
-const FK = 340 / TER.size;
-function fogReset() { fg.globalCompositeOperation = 'source-over'; fg.fillStyle = '#0e100a'; fg.fillRect(0, 0, 340, 340); }
-function revealAt(x, y, r) { fg.globalCompositeOperation = 'destination-out'; const cx = (x - TER.min) * FK, cy = (y - TER.min) * FK, rr = r * FK, gr = fg.createRadialGradient(cx, cy, rr * 0.5, cx, cy, rr); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gr; fg.beginPath(); fg.arc(cx, cy, rr, 0, TAU); fg.fill(); }
+const fogC = document.createElement('canvas'); fogC.width = fogC.height = PRO ? 510 : 340; const fg = fogC.getContext('2d');
+const FK = fogC.width / TER.size;
+function fogReset() { fg.globalCompositeOperation = 'source-over'; fg.fillStyle = '#0e100a'; fg.fillRect(0, 0, fogC.width, fogC.width); }
+function revealAt(x, y, r) { if (PRO && r < 1000) r *= 1.5; fg.globalCompositeOperation = 'destination-out'; const cx = (x - TER.min) * FK, cy = (y - TER.min) * FK, rr = r * FK, gr = fg.createRadialGradient(cx, cy, rr * 0.5, cx, cy, rr); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); fg.fillStyle = gr; fg.beginPath(); fg.arc(cx, cy, rr, 0, TAU); fg.fill(); }
 
 // ====================== sound ======================
 let AC = null; function snd(type) { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), gn = AC.createGain(); o.connect(gn); gn.connect(AC.destination);
@@ -716,7 +738,7 @@ $('bTrain').onclick = () => { if (G.V.length >= popCap()) return toast('No hay l
 function depots() { return G.B.filter((b) => b.done && BT[b.k].depot); }
 function nearestDepot(x, y) { let best = null, bd = 1e9; for (const b of depots()) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } } return best; }
 const RATE = () => 1 + G.m * 0.12;
-function moveTo(v, x, y, dt, sp = PRO ? 75 : 30) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy); if (d < 1.5) return true; const s = Math.min(d, sp * dt);
+function moveTo(v, x, y, dt, sp = PRO ? 130 : 30) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy); if (d < 1.5) return true; const s = Math.min(d, sp * dt);
   let nx = v.x + dx / d * s, ny = v.y + dy / d * s;
   if (enLag(nx, ny, 5)) { const ax = (v.y - LAG.y) / LAG.b * LAG.a, ay = -(v.x - LAG.x) / LAG.a * LAG.b, m = Math.hypot(ax, ay) || 1, q = ax * dx + ay * dy < 0 ? -1 : 1; nx = v.x + q * ax / m * s + (v.x - LAG.x) * 0.004; ny = v.y + q * ay / m * s + (v.y - LAG.y) * 0.008; } // rodea la laguna
   if (isWater(nx, ny)) { // never into the river: walk along the bank, or stop at the edge
@@ -773,11 +795,11 @@ function nextMission() {
   if (G.m === ALG_FIN) quitarAlgodon(false);
   const m = M[G.m]; for (let i = 0; i < 2; i++) { if (EC) addV(G.m >= 9 ? BRIDGE.x : PIER[0], G.m >= 9 ? BRIDGE.y0 - 10 : PIER[1] - 4); else addV(PIER[0] - 8, PIER[1]).task = 'chop'; }
   if (G.V.length > popCap()) G.V.length = popCap();
-  revealAt(m.cam[0], m.cam[1], 180); if (!EC) for (const o of m.builds || []) revealAt(o[1], o[2], 70); if (PRO && G.m === M.length - 1) revealAt(590, 600, 1200); flyTo(m.cam[0], m.cam[1], m.z); toast(`${m.y}: ${m.t}. Llegaron 2 colonos` + (G.m === ALG_FIN ? '. Se dejó de sembrar algodón' : '')); renderMission(); save();
+  revealAt(m.cam[0], m.cam[1], 180); if (!EC) for (const o of m.builds || []) revealAt(o[1], o[2], 70); if (PRO && G.m === M.length - 1) revealAt(1180, 1200, 2400); flyTo(m.cam[0], m.cam[1], m.z); toast(`${m.y}: ${m.t}. Llegaron 2 colonos` + (G.m === ALG_FIN ? '. Se dejó de sembrar algodón' : '')); renderMission(); save();
 }
 function showWin() {
   if (!EC) { const pr = PRO; $('factc').innerHTML = `<h3>${pr ? 'De 1876 a hoy' : 'De 1879 a 2022'}</h3><h1 class="disp">${CNOM[CID]}</h1><p>${pr ? 'Del fallo Hayes a los nueve departamentos: marcaste los límites, conociste a los pueblos Qom, Pilagá y Wichí, tendiste la vía y la hiciste provincia.' : 'De la Vuelta Formosa a una ciudad de 264.452 habitantes: fundaste, recibiste a los colonos, frenaste el agua y abriste la Costanera.'}</p><p>Levantaste ${G.B.filter((b) => b.done && !BT[b.k].com).length} obras y juntaste ${G.res.s} de saber.</p><button class="go" id="bSig">${pr ? 'Seguir con la Ciudad de Formosa' : 'Elegir otra campaña en el mapa'}</button><button class="go" id="bAgain" style="background:#3a2a16;color:var(--ink)">Jugar de nuevo</button><div class="brand">DIA · Didáctica con IA · Aprendé jugando</div>`;
-    $('fact').classList.add('on'); $('bAgain').onclick = () => jugar(CID, true); $('bSig').onclick = () => { if (pr) jugar('formosa'); else { $('fact').classList.remove('on'); abrirMapa(); } }; revealAt(600, 600, 1300); flyTo(...(pr ? [590, 620, 0.5] : [720, 560, 1.5])); return; }
+    $('fact').classList.add('on'); $('bAgain').onclick = () => jugar(CID, true); $('bSig').onclick = () => { if (pr) jugar('formosa'); else { $('fact').classList.remove('on'); abrirMapa(); } }; revealAt(600 * WS, 600 * WS, 1300 * WS); flyTo(...(pr ? [1200, 1320, 0.21] : [720, 560, 1.5])); return; }
   $('factc').innerHTML = `<h3>2026 · La Perla del Sur</h3><h1 class="disp">El Colorado</h1><p>Del Kilómetro 192 a la ciudad de hoy: levantaste ${G.B.filter((b) => b.done).length} edificios con ${G.V.length} pobladores y juntaste ${G.res.s} de saber.</p><p>Tu pueblo tiene el puente al sur, la plaza en el centro, la costanera, el parque acuático, el camping sobre la barranca, la terminal y los dos carteles de bienvenida.</p><button class="go" id="bAgain">Jugar de nuevo</button><div class="brand">DIA · Didáctica con IA · Aprendé jugando</div>`;
   $('fact').classList.add('on'); $('bAgain').onclick = () => { $('fact').classList.remove('on'); newGame(); };
   revealAt(600, 600, 1000); flyTo(620, 620); cam.z = 2.2;
@@ -786,7 +808,7 @@ function showWin() {
 // ====================== drawing ======================
 const TC = [['#3b5622', '#52722e', '#76964a'], ['#435c24', '#5e7a30', '#8aa250'], ['#3e5a2a', '#557a3a', '#7d9c58'], ['#4a5a22', '#6a7a2e', '#97a050']];
 function drawTree(t) {
-  const s0 = P(t.x, t.y); if (!onScr(s0)) return; const z = Z(), sz = t.s * 6 * z; if (cam.z < 1.1) { if (!t.fell) { g.fillStyle = TC[t.hue][1]; g.fillRect(s0[0] - sz * 0.45, s0[1] - sz * 1.3, sz * 0.9, sz * 1.2); } return; }
+  const s0 = P(t.x, t.y); if (!onScr(s0)) return; const z = Z(), sz = t.s * 6 * z * (cam.z < 0.5 ? 1.5 : 1); if (cam.z < 1.1) { if (!t.fell) { g.fillStyle = TC[t.hue][1]; g.fillRect(s0[0] - sz * 0.45, s0[1] - sz * 1.3, sz * 0.9, sz * 1.2); } return; }
   const f = t.fell ? clamp((G.t - t.fell) / 0.6) : 0; if (f >= 1) { if (G.t - t.fell < 20) { g.fillStyle = '#6a4a2e'; g.beginPath(); g.ellipse(s0[0], s0[1], sz * 0.14, sz * 0.07, 0, 0, TAU); g.fill(); } return; }
   if (LITE && !f) { const C = TC[t.hue]; g.fillStyle = t.palm ? '#6a8a36' : C[0]; g.beginPath(); g.arc(s0[0], s0[1] - sz * 1.15, sz * (t.palm ? 0.7 : 0.85), 0, TAU); g.fill(); if (sz > 5) { g.fillStyle = C[1]; g.beginPath(); g.arc(s0[0] + sz * 0.2, s0[1] - sz * 1.4, sz * 0.45, 0, TAU); g.fill(); } return; }
   g.save(); g.translate(s0[0], s0[1]);
@@ -820,7 +842,8 @@ function house(b, T, prog, wallC, roofC) {
     g.strokeStyle = T.flat ? 'rgba(255,255,255,0.22)' : 'rgba(60,35,15,0.3)'; g.lineWidth = Math.max(0.6, Z() * 0.16); const n = Math.max(4, Math.round(T.w / 2.2)); for (let i = 1; i < n; i++) { const xx = lerp(x0, x1, i / n), a = P(xx, y1 + 1.5, hh), c = P(xx, b.y, hh + rh); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); } }
 }
 function bar(s, p) { const w = 46 * DPR, h = 6 * DPR; g.fillStyle = 'rgba(20,14,8,0.85)'; g.fillRect(s[0] - w / 2 - 2, s[1] - h - 2, w + 4, h + 4); g.fillStyle = '#e9b95c'; g.fillRect(s[0] - w / 2, s[1] - h, w * p, h); }
-function tag(s, str, a) { if (a <= 0) return; g.font = `800 ${13 * DPR}px "Alegreya Sans",sans-serif`; const w = g.measureText(str).width + 12 * DPR, h = 20 * DPR; g.globalAlpha = a; g.fillStyle = 'rgba(32,22,12,0.85)'; g.fillRect(s[0] - w / 2, s[1] - h, w, h); g.strokeStyle = '#e9b95c'; g.lineWidth = DPR; g.strokeRect(s[0] - w / 2, s[1] - h, w, h); g.fillStyle = '#f3e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(str, s[0], s[1] - h / 2); g.globalAlpha = 1; }
+let MAG = 1;
+function tag(s, str, a) { if (MAG !== 1) { const q = arguments[0], m = MAG; MAG = 1; g.save(); g.translate(q[0], q[1]); g.scale(1 / m, 1 / m); g.translate(-q[0], -q[1]); tag(...arguments); g.restore(); MAG = m; return; } if (a <= 0) return; g.font = `800 ${13 * DPR}px "Alegreya Sans",sans-serif`; const w = g.measureText(str).width + 12 * DPR, h = 20 * DPR; g.globalAlpha = a; g.fillStyle = 'rgba(32,22,12,0.85)'; g.fillRect(s[0] - w / 2, s[1] - h, w, h); g.strokeStyle = '#e9b95c'; g.lineWidth = DPR; g.strokeRect(s[0] - w / 2, s[1] - h, w, h); g.fillStyle = '#f3e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(str, s[0], s[1] - h / 2); g.globalAlpha = 1; }
 function person(x, y, o) {
   const s0 = P(x, y); if (!onScr(s0)) return; const z = Z(), hgt = (o.h || 5) * z * HZ, ph = o.ph || 0;
   g.save(); g.translate(s0[0], s0[1]);
@@ -884,7 +907,7 @@ function hull(x, y, hx, hy, L, Wd, hgt, col, deck) { const vx = -hy, vy = hx, p 
   for (let i = 0; i < loc.length; i++) { const A = loc[i], B = loc[(i + 1) % loc.length], ex = B[0] - A[0], ey = B[1] - A[1], m = Math.hypot(ex, ey) || 1; let nx = ey / m, ny = -ex / m; if (nx * ((A[0] + B[0]) / 2 - x) + ny * ((A[1] + B[1]) / 2 - y) < 0) { nx = -nx; ny = -ny; } if (vis(nx, ny)) poly([[A[0], A[1], -0.3], [B[0], B[1], -0.3], [B[0], B[1], hgt], [A[0], A[1], hgt]], tint(col, lit(nx, ny) * 0.85)); }
   poly(loc.map((q) => [q[0], q[1], hgt]), deck); }
 function steamer() { let p, hx, hy; const z = Z();
-  if (PRO) { let q; if (G.flags.evac && !G.flags.llego) q = along(VIAJE, ease(clamp((G.t - G.flags.evac) / 9))); else if (G.flags.llego && G.t - G.flags.llego < 12) q = along(VIAJE, 0.999); else if (!G.flags.evac && G.t < 14) q = along([PN[4], PN[5], [1112, 692]], ease(clamp(G.intro))); else return; p = [q.x, q.y]; hx = q.hx; hy = q.hy; }
+  if (PRO) { let q; if (G.flags.evac && !G.flags.llego) q = along(VIAJE, ease(clamp((G.t - G.flags.evac) / 9))); else if (G.flags.llego && G.t - G.flags.llego < 12) q = along(VIAJE, 0.999); else if (!G.flags.evac && G.t < 14) q = along([PN[4], PN[5], MUELLE_VO], ease(clamp(G.intro))); else return; p = [q.x, q.y]; hx = q.hx; hy = q.hy; }
   else { if (EC ? G.intro >= 1 && G.t > 12 : G.flags.landed && G.t - G.flags.landed > 12) return; const i = EC ? Math.round(lerp(LANDI + 26, LANDI, ease(clamp(G.intro)))) : Math.floor(G.vi ?? VAPOR.ini), a = RIV[Math.max(0, i - 1)], b = RIV[Math.min(RIV.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = EC ? -1 : 1; p = RIV[i]; if (CIU && RIV[i + 1]) { const u = (G.vi ?? VAPOR.ini) - i; p = [lerp(p[0], RIV[i + 1][0], u), lerp(p[1], RIV[i + 1][1], u)]; } hx = d * (b[0] - a[0]) / m; hy = d * (b[1] - a[1]) / m; }
   shadowQ(p[0], p[1], hx, hy, 24, 8, 3, 0.22); hull(p[0], p[1], hx, hy, 24, 8, 2.2, '#5b3a22', '#8a6a48'); box3(p[0] - hx * 2, p[1] - hy * 2, hx, hy, 12, 5.6, 2.2, 6.4, '#efe6d2', '#c8452c'); box3(p[0] - hx * 12.8, p[1] - hy * 12.8, hx, hy, 2.6, 7.4, 0.2, 4.4, '#3a2616');
   const c0 = P(p[0] + hx * 2.5, p[1] + hy * 2.5, 6.4), c1 = P(p[0] + hx * 2.5, p[1] + hy * 2.5, 15); g.strokeStyle = '#2a2420'; g.lineWidth = z * 1.3; g.beginPath(); g.moveTo(...c0); g.lineTo(...c1); g.stroke();
@@ -917,7 +940,7 @@ function ground() {
   for (const b of G.B) { if (b.k === 'chacra') { const pr = b.p / BT.chacra.work; g.fillStyle = '#8a7a4a'; g.fillRect(b.x - 30, b.y - 23, 60 * pr, 46); for (let r = 0; r < 6; r++) { g.fillStyle = '#5e7a34'; g.fillRect(b.x - 28, b.y - 20 + r * 7.5, 56 * pr, 3); } if (b.done) { const rr = rng(b.x | 0); g.fillStyle = '#f6f3ea'; for (let n = 0; n < 90; n++) { g.beginPath(); g.arc(b.x - 28 + rr() * 56, b.y - 19 + ((rr() * 6) | 0) * 7.5 + 1.5, 1.2, 0, TAU); g.fill(); } } }
     if (b.k === 'pista' && G.m <= 9) road([[b.x - 45 * (b.p / BT.pista.work), b.y], [b.x + 45, b.y]], 9, '#b8a070'); }
   // the pier
-  const L0 = faseVO() ? [1112, 692] : northOf(LANDI, PRO ? 3 : 8); g.strokeStyle = '#6e4a2c'; g.lineWidth = PRO ? 4 : 7; g.lineCap = 'butt'; g.beginPath(); g.moveTo(L0[0], L0[1]); g.lineTo(PIER[0], PIER[1]); g.stroke();
+  const L0 = faseVO() ? MUELLE_VO : northOf(LANDI, PRO ? 5 : 8); g.strokeStyle = '#6e4a2c'; g.lineWidth = PRO ? 4 : 7; g.lineCap = 'butt'; g.beginPath(); g.moveTo(L0[0], L0[1]); g.lineTo(PIER[0], PIER[1]); g.stroke();
   // construction site markers of the current mission
   if (G.m < M.length) for (const [k, x, y] of (M[G.m].builds || [])) { if (G.B.some((b) => b.k === k && Math.hypot(b.x - x, b.y - y) < 4)) continue; const r = Math.max(BT[k].w, BT[k].d) * 0.6 + 4; g.strokeStyle = `rgba(233,185,92,${0.5 + 0.4 * Math.sin(G.t * 4)})`; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(x, y, r, r, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
   if (!LITE) for (let i = 0; i < 4; i++) { const cx = -200 + ((G.t * 9 + i * 400) % 1600), cy = 100 + i * 260; g.globalAlpha = 0.07; g.fillStyle = '#10180a'; g.beginPath(); g.ellipse(cx, cy, 120, 70, 0.4, 0, TAU); g.fill(); g.globalAlpha = 1; }
@@ -934,17 +957,17 @@ function draw() {
   ground(); steamer();
   const items = []; const tl = toWorld(0, 0), br = toWorld(W, H), tr = toWorld(W, 0), bl = toWorld(0, H);
   const xmin = Math.min(tl.x, br.x, tr.x, bl.x) - 30, xmax = Math.max(tl.x, br.x, tr.x, bl.x) + 30, ymin = Math.min(tl.y, br.y, tr.y, bl.y) - 30, ymax = Math.max(tl.y, br.y, tr.y, bl.y) + 60;
-  for (const t of TREES) if (t.x > xmin && t.x < xmax && t.y > ymin && t.y < ymax && !(t.fell && G.t - t.fell > 20)) items.push([dep(t.x, t.y), 0, t]);
+  const lejos = cam.z < 0.5; for (const t of TREES) if (!(lejos && t.id % 2) && t.x > xmin && t.x < xmax && t.y > ymin && t.y < ymax && !(t.fell && G.t - t.fell > 20)) items.push([dep(t.x, t.y), 0, t]);
   for (const b of G.B) items.push([dep(b.x, b.y + BT[b.k].d * 0.5), 1, b]);
   for (const v of G.V) items.push([dep(v.x, v.y), 2, v]);
-  if (PRO && G.m >= 7) { const v = viaHasta(); if (v > 0 && count('estacion') > 1) { const u = (G.t * 0.02) % 2, dir = u < 1 ? 1 : -1, q = along(TREN, v * (0.04 + 0.94 * (u < 1 ? u : 2 - u))); q.dir = dir; items.push([dep(q.x, q.y), 5, q]); } }
+  { const q = trenPos(); if (q) items.push([dep(q.x, q.y), 5, q]); }
   if (CIU && G.m >= 6) for (let i = 0; i < 2; i++) { const q = along(i ? [[PIER[0] - 20, 531], [-250, 531]] : [[-250, 537], [PIER[0] - 20, 537]], (G.t * 0.03 + i * 0.4) % 1); items.push([dep(q.x, q.y), 3, [i && G.m >= 8 ? 'bus' : 'car', q, 0]]); }
   if (EC && G.m >= 5) { const k = (G.t * 0.06) % 1, q = along([[712, Y_OLD - 2.6], [430, Y_OLD - 2.6]], k); items.push([dep(q.x, q.y), 3, ['bus37', q]]); }
   if (count('puente')) for (let i = 0; i < 3; i++) { const north = i % 2 === 0, u = (G.t * 0.05 + i * 0.33) % 1, q = along(north ? [[X_RP1 + 2.6, BRIDGE.y1 + 120], [X_RP1 + 2.6, 30]] : [[X_RP1 - 2.6, 30], [X_RP1 - 2.6, BRIDGE.y1 + 120]], u); const lift = q.y > BRIDGE.y0 - 10 && q.y < BRIDGE.y1 + 10 ? (q.y < BRIDGE.y0 ? (q.y - BRIDGE.y0 + 10) / 10 : q.y > BRIDGE.y1 ? (BRIDGE.y1 + 10 - q.y) / 10 : 1) * 2.6 : 0; items.push([dep(q.x, q.y) + (lift ? 200 : 0), 3, [G.m >= 12 && i === 2 ? 'bus' : 'car', q, lift]]); }
   if (EC && G.m >= 8) { const u = (G.t * 0.04 + 0.5) % 1, q = along([[1250, 556 - 2.4], [X_RP1 + 8, 556 - 2.4]], u); items.push([dep(q.x, q.y), 3, ['car', q, 0]]); }
   { const n = campN(); for (const o of CAMP.slice(0, n)) items.push([dep(o.x, o.y + 2), 4, o]); }
   items.sort((a, b) => a[0] - b[0]);
-  for (const [, ty, o] of items) { if (ty === 0) drawTree(o); else if (ty === 1) drawB(o); else if (ty === 2) person(o.x, o.y, { col: o.col, dress: o.dress, ph: o.ph, walk: o.mv, work: o.work, carry: o.carry > 0, ct: o.ct, sel: G.sel.includes(o) }); else if (ty === 5) trenDib(o); else if (ty === 4) campItem(o, (G.t - G.flags.camp - o.n * 4) / 2); else vehicle(o[1].x, o[1].y, o[1].hx, o[1].hy, o[0], o[2] || 0); }
+  for (const [, ty, o] of items) { if (ty === 0) drawTree(o); else if (ty === 1) { if (PRO && cam.z < 0.42) { const q = P(o.x, o.y); MAG = 0.42 / cam.z; g.save(); g.translate(q[0], q[1]); g.scale(MAG, MAG); g.translate(-q[0], -q[1]); drawB(o); g.restore(); MAG = 1; } else drawB(o); } else if (ty === 2) person(o.x, o.y, { col: o.col, dress: o.dress, ph: o.ph, walk: o.mv, work: o.work, carry: o.carry > 0, ct: o.ct, sel: G.sel.includes(o) }); else if (ty === 5) trenDib(o); else if (ty === 4) campItem(o, (G.t - G.flags.camp - o.n * 4) / 2); else vehicle(o[1].x, o[1].y, o[1].hx, o[1].hy, o[0], o[2] || 0); }
   // fog of war
   worldT(g); g.imageSmoothingEnabled = !LITE; g.globalAlpha = 0.86; g.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
   siteLabels(); calles();
@@ -953,7 +976,7 @@ function draw() {
   if (G.mode === 'casa' && G.ghost) { const q = G.ghost; worldT(g); g.fillStyle = q.ok ? 'rgba(160,220,120,0.45)' : 'rgba(220,80,60,0.45)'; g.fillRect(q.x - 6, q.y - 5, 12, 10); g.setTransform(1, 0, 0, 1, 0, 0); }
 }
 const mini = $('mini'), mg = mini.getContext('2d');
-function drawMini() { const s = mini.width, k = s / 1300, ox = -(-100) * k, oy = -(-50) * k; mg.setTransform(1, 0, 0, 1, 0, 0); mg.fillStyle = '#111'; mg.fillRect(0, 0, s, s); mg.setTransform(k, 0, 0, k, ox, oy);
+function drawMini() { const s = mini.width, k = s / (1300 * WS), ox = 100 * WS * k, oy = 50 * WS * k; mg.setTransform(1, 0, 0, 1, 0, 0); mg.fillStyle = '#111'; mg.fillRect(0, 0, s, s); mg.setTransform(k, 0, 0, k, ox, oy);
   mg.drawImage(terrain, TER.min, TER.min, TER.size, TER.size); mg.globalAlpha = 0.85; mg.drawImage(fogC, TER.min, TER.min, TER.size, TER.size); mg.globalAlpha = 1;
   for (const b of G.B) { mg.fillStyle = b.done ? '#e9b95c' : '#a08050'; mg.fillRect(b.x - 8, b.y - 8, 16, 16); } mg.fillStyle = '#fff'; for (const v of G.V) mg.fillRect(v.x - 4, v.y - 4, 8, 8);
   const vw = W / Z(); mg.strokeStyle = '#f6efd8'; mg.lineWidth = 10; mg.strokeRect(cam.x - vw / 2, cam.y - vw * 0.9, vw, vw * 1.8); }
@@ -963,12 +986,12 @@ function hudTick() { $('yr').textContent = G.m < M.length ? M[G.m].y : FIN; if (
 const ptrs = new Map(); let pan = null, pinch = null, downT = 0, moved = false;
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) { pan = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; downT = performance.now(); moved = false; } else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; moved = true; } });
 cv.addEventListener('pointermove', (e) => { if (!ptrs.has(e.pointerId)) { if (G.mode === 'casa') { const w = toWorld(e.clientX * DPR, e.clientY * DPR); G.ghost = { ...w, ok: houseOK(w.x, w.y) }; } return; } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, PRO ? 0.32 : 1.2, 14); return; }
-  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.hypot(dx, dy) > 8) moved = true; if (moved) { const z = cam.z, a = -dx / z, b = -dy / z / TILT; cam.x = clamp(pan.cx + a * CA + b * SA, -150, 1250); cam.y = clamp(pan.cy - a * SA + b * CA, -150, 1200); G.fly = null; } } });
+  if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, PRO ? 0.16 : 1.2, 14); return; }
+  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.hypot(dx, dy) > 8) moved = true; if (moved) { const z = cam.z, a = -dx / z, b = -dy / z / TILT; cam.x = clamp(pan.cx + a * CA + b * SA, -150 * WS, 1250 * WS); cam.y = clamp(pan.cy - a * SA + b * CA, -150 * WS, 1200 * WS); G.fly = null; } } });
 const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { if (!moved && performance.now() - downT < 450) tap(e.clientX * DPR, e.clientY * DPR); pan = null; } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', (e) => { e.preventDefault(); cam.z = clamp(cam.z * Math.exp(-e.deltaY * 0.0015), PRO ? 0.32 : 1.2, 14); }, { passive: false });
-mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(), k = 1300 / r.width; cam.x = (e.clientX - r.left) * k - 100; cam.y = (e.clientY - r.top) * k - 50; G.fly = null; });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); cam.z = clamp(cam.z * Math.exp(-e.deltaY * 0.0015), PRO ? 0.16 : 1.2, 14); }, { passive: false });
+mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(), k = 1300 * WS / r.width; cam.x = (e.clientX - r.left) * k - 100 * WS; cam.y = (e.clientY - r.top) * k - 50 * WS; G.fly = null; });
 function houseOK(x, y) { if (CIU) { if (x > 586 && x < 886 && y > 372 && y < 696) { const a = (x - 592) / 48, b = (y - 378) / 52; if (Math.abs(a - Math.round(a)) * 48 < 9 || Math.abs(b - Math.round(b)) * 52 < 8) return false; } if (isWater(x, y) || enLag(x, y, 12) || M.some((m) => (m.builds || []).some((o) => Math.abs(o[1] - x) < BT[o[0]].w / 2 + 8 && Math.abs(o[2] - y) < BT[o[0]].d / 2 + 8))) return false; } return y < 860 && y > 150 && x > 380 && x < 1000 && rDist(x, y).d > 45 && !G.B.some((b) => Math.abs(b.x - x) < BT[b.k].w / 2 + 7 && Math.abs(b.y - y) < BT[b.k].d / 2 + 7); }
 function tap(X, Y) {
   if (AC && AC.state === 'suspended') AC.resume();
@@ -999,14 +1022,14 @@ function tap(X, Y) {
 const CAMPANIAS = [
   // Provincia de Formosa
   { id: 'el-colorado', nombre: 'El Colorado', tipo: 'Pueblo', depto: 'Pirané', lat: -26.308, lon: -59.373, habilitado: true, nivel: 'fsa', lado: 'izq', resumen: 'Del Km 192 del río Bermejo a la Perla del Sur. 13 misiones, de 1904 a 2026.' },
-  { id: 'formosa', nombre: 'Ciudad de Formosa', tipo: 'Capital provincial', depto: 'Formosa', lat: -26.1847, lon: -58.1758, habilitado: true, nivel: 'fsa', lado: 'izq', resumen: 'De la expedición de Fontana en El Resguardo a la ciudad de hoy. 11 misiones, de 1879 a 2022. Conviene jugar antes la Provincia.' },
+  { id: 'formosa', nombre: 'Ciudad de Formosa', tipo: 'Capital provincial', depto: 'Formosa', lat: -26.1847, lon: -58.1758, habilitado: true, nivel: 'fsa', lado: 'izq', resumen: 'De la expedición de Fontana en El Resguardo a la ciudad de hoy. 12 misiones, de 1879 a 2022. Conviene jugar antes la Provincia.' },
   { id: 'clorinda', nombre: 'Clorinda', tipo: 'Ciudad', depto: 'Pilcomayo', lat: -25.285, lon: -57.719, habilitado: false, nivel: 'fsa', lado: 'abajo', historia: '', misiones: [] },
   { id: 'pirane', nombre: 'Pirané', tipo: 'Ciudad', depto: 'Pirané', lat: -25.732, lon: -59.109, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
   { id: 'laguna-blanca', nombre: 'Laguna Blanca', tipo: 'Ciudad', depto: 'Pilagás', lat: -25.127, lon: -58.249, habilitado: false, nivel: 'fsa', lado: 'abajo', historia: '', misiones: [] },
   { id: 'las-lomitas', nombre: 'Las Lomitas', tipo: 'Ciudad', depto: 'Patiño', lat: -24.710, lon: -60.593, habilitado: false, nivel: 'fsa', lado: 'izq', historia: '', misiones: [] },
   { id: 'ing-juarez', nombre: 'Ingeniero Guillermo N. Juárez', tipo: 'Ciudad', depto: 'Matacos', lat: -23.899, lon: -61.853, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
   { id: 'mosconi', nombre: 'General Enrique Mosconi', tipo: 'Pueblo', depto: 'Ramón Lista', lat: -23.187, lon: -62.275, habilitado: false, nivel: 'fsa', historia: '', misiones: [] },
-  { id: 'provincia', nombre: 'Provincia de Formosa', tipo: 'Campaña provincial', depto: 'Toda la provincia', lat: -24.62, lon: -59.55, habilitado: true, nivel: 'fsa', esArea: true, lado: 'der', resumen: 'Del Tratado Machaín-Irigoyen a los nueve departamentos: el fallo Hayes, los pueblos originarios, el tren y la provincialización. 14 misiones, de 1876 a hoy.' },
+  { id: 'provincia', nombre: 'Provincia de Formosa', tipo: 'Campaña provincial', depto: 'Toda la provincia', lat: -24.62, lon: -59.55, habilitado: true, nivel: 'fsa', esArea: true, lado: 'der', resumen: 'Del Tratado Machaín-Irigoyen a los nueve departamentos: el fallo Hayes, los pueblos originarios, el tren y la provincialización. 15 misiones, de 1876 a hoy.' },
   // Pueblos originarios (zonas según el mapa «Provincia multiétnica y pluricultural»)
   { id: 'wichi', nombre: 'Pueblo Wichí', tipo: 'Pueblo originario', depto: 'Oeste: Ramón Lista, Matacos y Bermejo', lat: -23.648, lon: -61.95, habilitado: false, nivel: 'pue', saberes: 'Chaguar, caraguatá, palo santo, cerámica, lana de oveja y semillas.', historia: '', misiones: [] },
   { id: 'pilaga', nombre: 'Pueblo Pilagá', tipo: 'Pueblo originario', depto: 'Centro oeste y norte: Patiño y Bermejo', lat: -24.439, lon: -60.382, habilitado: false, nivel: 'pue', saberes: 'Artesanías con carandillo y lana en telar.', historia: '', misiones: [] },
@@ -1083,14 +1106,16 @@ $('bVolver').onclick = () => { $('mapa').classList.remove('on'); renderMission()
 function abrirMapa() { $('bVolver').style.display = G.flags.started ? '' : 'none'; $('mapa').classList.add('on'); drawMapa(); }
 
 // ====================== save, start, loop ======================
-function save() { try { localStorage.setItem(saveKey(CID), JSON.stringify({ m: G.m, res: G.res, flags: G.flags, t: G.t, fallen: G.fallen, B: G.B.map((b) => [b.k, b.x, b.y, b.p, b.done, b.n]), V: G.V.map((v) => [v.x, v.y]), cam: [cam.x, cam.y, cam.z] })); } catch (e) { } }
-function load() { try { const s = JSON.parse(localStorage.getItem(saveKey(CID))); if (!s) return false; G = fresh(); Object.assign(G, { m: s.m, res: s.res, flags: s.flags, t: s.t, intro: 1, fallen: [] }); fogReset(); if (PRO && G.flags.llego) PIER = PIER_FSA;
+function save() { try { localStorage.setItem(saveKey(CID), JSON.stringify({ mundo: 2, m: G.m, res: G.res, flags: G.flags, t: G.t, fallen: G.fallen, B: G.B.map((b) => [b.k, b.x, b.y, b.p, b.done, b.n]), V: G.V.map((v) => [v.x, v.y]), cam: [cam.x, cam.y, cam.z] })); } catch (e) { } }
+function load() { try { const s = JSON.parse(localStorage.getItem(saveKey(CID))); if (!s) return false; const vieja = !EC && s.mundo !== 2;
+  if (vieja) { if (s.m > (PRO ? 12 : 9)) s.m++; if (PRO) { const d = (a) => { a[0] *= 2; a[1] *= 2; }; s.B.forEach((b) => { b[1] *= 2; b[2] *= 2; }); s.V.forEach(d); d(s.cam); if (s.cam[2] < 1.2) s.cam[2] /= 2; s.fallen = []; } }
+  G = fresh(); Object.assign(G, { m: s.m, res: s.res, flags: s.flags, t: s.t, intro: 1, fallen: [] }); fogReset(); if (PRO && G.flags.llego) PIER = PIER_FSA;
   for (const id of s.fallen) { const t = TREES[id]; if (t) { t.fell = 0.001; G.fallen.push(id); } }
   for (let [k, x, y, p, done, n] of s.B) { if (k === 'chacra' && x === 780 && y === 330) { x = 740; y = 352; } if (k === 'chacra' && s.m >= ALG_FIN) continue;
     if (k === 'cartelE' && x === 812 && y === 584) { x = 811; y = 543; } if (k === 'terminal' && x === 836 && y === 520) { x = 824; y = 262; } if (k === 'cartelN' && ((x === 634 && y === 246) || (x === 771 && y === 150))) { x = 773; y = 95; }
-    const b = { k, x, y, n: n || undefined, p, done, t0: 0, tDone: -99 }; G.B.push(b); revealAt(x, y, done ? 130 : 90); }
-  for (const [x, y] of s.V) { addV(x, y).task = 'idle'; revealAt(x, y, 60); } revealAt(PIER[0], PIER[1], 150); [cam.x, cam.y, cam.z] = s.cam; G.won = G.m >= M.length; if (PRO && G.m >= M.length - 1) revealAt(590, 600, 1200); if (EC && G.m >= 10 && !G.flags.camp) G.flags.camp = G.t - 999; if (G.flags.camp) G.flags.camp = Math.min(G.flags.camp, G.t - 4 * CAMP.length); G.campHecho = 0; return true; } catch (e) { return false; } }
-function newGame() { TREES.forEach((t) => { t.fell = 0; t.wood = 25; }); G = fresh(); fogReset(); if (PRO) { PIER = [1100, 697]; for (const [k, , lo, la] of COMUNIDADES) { addB(k, ...GP(lo, la), true); } fogReset(); addB('villa', 1070, 672, true).tDone = -99; }
+    const b = { k, x, y, n: n || undefined, p, done, t0: 0, tDone: -99 }; G.B.push(b); if (PRO && k === 'muelle') { b.x = PIER[0]; b.y = PIER[1]; } if (PRO && k === 'villa') { b.x = 2150; b.y = 1346; } G.B.length && vieja && PRO && clearAround(b); revealAt(b.x, b.y, done ? 130 : 90); }
+  for (const [x, y] of s.V) { addV(x, y).task = 'idle'; revealAt(x, y, 60); } revealAt(PIER[0], PIER[1], 150); [cam.x, cam.y, cam.z] = s.cam; G.won = G.m >= M.length; if (PRO && G.m >= M.length - 1) revealAt(1180, 1200, 2400); if (EC && G.m >= 10 && !G.flags.camp) G.flags.camp = G.t - 999; if (G.flags.camp) G.flags.camp = Math.min(G.flags.camp, G.t - 4 * CAMP.length); G.campHecho = 0; return true; } catch (e) { return false; } }
+function newGame() { TREES.forEach((t) => { t.fell = 0; t.wood = 25; }); G = fresh(); fogReset(); if (PRO) { PIER = PIER_VO.slice(); for (const [k, , lo, la] of COMUNIDADES) { addB(k, ...GP(lo, la), true); } fogReset(); addB('villa', 2150, 1346, true).tDone = -99; }
   addB('muelle', PIER[0], PIER[1], true); revealAt(PIER[0], PIER[1], 150); cam.x = 470; cam.y = 790; cam.z = 3.6; if (!EC) { [cam.x, cam.y] = M[0].cam; cam.z = M[0].z; } floats.length = 0; G.flags.started = 1; lastSig = ''; renderMission(); }
 try { if (localStorage.getItem(saveKey(CID))) { $('bCont').style.display = 'block'; $('bCont').querySelector('small').textContent = 'Seguí tu partida: ' + CNOM[CID]; } } catch (e) { }
 $('bMulti').onclick = () => { $('multi').classList.add('on'); snd('pick'); };

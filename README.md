@@ -5,7 +5,7 @@
 DIA · Didáctica con IA · Aprendé jugando — Ariel Cóceres, El Colorado, Formosa.
 
 ## Modos
-- **Modo historia:** un solo mapa con la provincia, la ciudad de Formosa, El Colorado y los pueblos originarios (Qom, Wichí, Pilagá). Hoy se juegan **Provincia de Formosa** (14 misiones, de 1876 a hoy), **Ciudad de Formosa** (11 misiones, de 1879 a 2022) y **El Colorado** (13 misiones, de 1904 a 2026). Los demás lugares están cargados en su posición real y se habilitan al completar su ficha en `CAMPANIAS` (`index.html`).
+- **Modo historia:** un solo mapa con la provincia, la ciudad de Formosa, El Colorado y los pueblos originarios (Qom, Wichí, Pilagá). Hoy se juegan **Provincia de Formosa** (15 misiones, de 1876 a hoy), **Ciudad de Formosa** (12 misiones, de 1879 a 2022) y **El Colorado** (13 misiones, de 1904 a 2026). Los demás lugares están cargados en su posición real y se habilitan al completar su ficha en `CAMPANIAS` (`index.html`).
 - **Modo multijugador:** próximamente.
 - **Jugar sin internet:** se instala como app (PWA) y funciona sin conexión.
 
