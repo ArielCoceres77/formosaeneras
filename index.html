@@ -1011,11 +1011,6 @@ const CAMPANIAS = [
   { id: 'wichi', nombre: 'Pueblo Wichí', tipo: 'Pueblo originario', depto: 'Oeste: Ramón Lista, Matacos y Bermejo', lat: -23.648, lon: -61.95, habilitado: false, nivel: 'pue', saberes: 'Chaguar, caraguatá, palo santo, cerámica, lana de oveja y semillas.', historia: '', misiones: [] },
   { id: 'pilaga', nombre: 'Pueblo Pilagá', tipo: 'Pueblo originario', depto: 'Centro oeste y norte: Patiño y Bermejo', lat: -24.439, lon: -60.382, habilitado: false, nivel: 'pue', saberes: 'Artesanías con carandillo y lana en telar.', historia: '', misiones: [] },
   { id: 'qom', nombre: 'Pueblo Qom (toba)', tipo: 'Pueblo originario', depto: 'Sur, norte, centro y oeste: Misión Tacaaglé, barrio Namqom en la capital y otras comunidades', lat: -24.97, lon: -58.82, lado: 'izq', habilitado: false, nivel: 'pue', saberes: 'Cestería de palma y totora, tejidos de lana en pretelar y telar.', historia: '', misiones: [] },
-  // Región NEA (capitales)
-  { id: 'nea-formosa', nombre: 'Formosa', tipo: 'Provincia del NEA', depto: 'Capital: Formosa (26.18° S · 58.18° O)', lat: -24.9, lon: -60.2, habilitado: true, nivel: 'nea', irA: 'fsa', resumen: 'Subregión chaqueña: llanura, parque chaqueño, algodón y ganadería. Sus pueblos, ciudades y pueblos originarios están en la pestaña Formosa.' },
-  { id: 'nea-chaco', nombre: 'Chaco', tipo: 'Provincia del NEA', depto: 'Capital: Resistencia (27.45° S · 58.99° O)', lat: -26.4, lon: -60.6, habilitado: false, nivel: 'nea', resumen: 'Subregión chaqueña: principal productora de algodón del país.', historia: '', misiones: [] },
-  { id: 'nea-corrientes', nombre: 'Corrientes', tipo: 'Provincia del NEA', depto: 'Capital: Corrientes (27.47° S · 58.83° O)', lat: -28.8, lon: -57.9, habilitado: false, nivel: 'nea', resumen: 'Subregión mesopotámica: esteros del Iberá, arroz, ganadería y forestación.', historia: '', misiones: [] },
-  { id: 'nea-misiones', nombre: 'Misiones', tipo: 'Provincia del NEA', depto: 'Capital: Posadas (27.37° S · 55.90° O)', lat: -26.9, lon: -54.65, habilitado: false, nivel: 'nea', lado: 'izq', resumen: 'Selva misionera, yerba mate, té y Cataratas del Iguazú.', historia: '', misiones: [] },
 ];
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let mapaVista = 'fsa', mapaSel = CID;
@@ -1062,10 +1057,10 @@ function drawMapa() {
   document.querySelectorAll('#mapa .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === mapaVista));
   infoMapa();
 }
-// todo el modo historia en un solo lugar: lo que ya se juega, los pueblos originarios, los demás pueblos y la región
+// todo el modo historia en un solo lugar: lo que ya se juega, los pueblos originarios, y los demás pueblos
 function listaMapa() {
   const orden = ['provincia', 'formosa', 'el-colorado'], T = CAMPANIAS.filter((c) => !c.irA);
-  const filas = [['Para jugar', T.filter((c) => c.habilitado).sort((a, b) => (orden.indexOf(a.id) + 99) % 99 - (orden.indexOf(b.id) + 99) % 99)], ['Pueblos originarios', T.filter((c) => c.nivel === 'pue' && !c.habilitado)], ['Más pueblos', T.filter((c) => c.nivel === 'fsa' && !c.habilitado)], ['Región NEA', T.filter((c) => c.nivel === 'nea' && !c.habilitado)]];
+  const filas = [['Para jugar', T.filter((c) => c.habilitado).sort((a, b) => (orden.indexOf(a.id) + 99) % 99 - (orden.indexOf(b.id) + 99) % 99)], ['Pueblos originarios', T.filter((c) => c.nivel === 'pue' && !c.habilitado)], ['Más pueblos', T.filter((c) => c.nivel === 'fsa' && !c.habilitado)]];
   const prev = [...$('maplista').querySelectorAll('.fila')].map((f) => f.scrollLeft);
   $('maplista').innerHTML = filas.filter((f) => f[1].length).map(([t, cs]) => `<div class="fila"><b>${t}</b>${cs.map((c) => `<button data-id="${c.id}" class="${c.habilitado ? 'si' : ''} ${c.id === mapaSel ? 'on' : ''}">${escH(c.nombre)}</button>`).join('')}</div>`).join('');
   $('maplista').querySelectorAll('.fila').forEach((f, i) => { f.scrollLeft = prev[i] || 0; });
