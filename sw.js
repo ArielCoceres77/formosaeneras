@@ -1,5 +1,5 @@
 // Formosa en Eras: guarda el juego para jugar sin internet.
-const CACHE = 'formosa-en-eras-v8';
+const CACHE = 'formosa-en-eras-v9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'intro.mp4', 'poster.jpg', 'portada.jpg',
   'fonts/cinzel-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-500-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png',
