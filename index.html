@@ -35,6 +35,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .r svg{width:18px;height:18px}
 #mini{position:fixed;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 58px);width:118px;height:118px;border:1px solid var(--gold);border-radius:6px;background:#111;touch-action:none}
 #compass{position:fixed;right:132px;top:calc(max(8px,env(safe-area-inset-top)) + 60px);width:34px;height:34px}
+#sis{position:fixed;left:8px;top:calc(max(8px,env(safe-area-inset-top)) + 58px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;z-index:3}
+#sis button{background:var(--hud);border:1px solid var(--gold);border-radius:9px;color:var(--ink);min-height:44px;padding:4px 12px;font-weight:800;font-size:14px}
 #coord{position:fixed;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 180px);background:var(--hud);border:1px solid var(--gold);border-radius:6px;padding:2px 8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);background:var(--hud);border:1px solid var(--gold);border-radius:8px;padding:6px 12px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;max-width:70vw;text-align:center}
 #toast.on{opacity:1}
@@ -52,6 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div>
 <canvas id="mini" width="236" height="236"></canvas>
 <svg id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(30,20,10,.88)" stroke="#e9b95c"/><path d="M20 5l5 15h-10z" fill="#c8452c"/><path d="M20 35l5-15h-10z" fill="#e9e0cb"/><text x="20" y="17" font-size="0" fill="#fff">N</text></svg>
+<div id="sis"><button id="bAlMenu">Volver al menú</button><button id="bReini">Reiniciar</button></div>
 <div id="coord" title="Coordenadas del centro de la pantalla"></div>
 <div id="toast"></div>
 
@@ -163,6 +166,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   </ul>
   <p style="color:var(--dim);font-size:14px">Se habilita cuando estén cargados los pueblos y el servidor de partidas.</p>
   <button class="go" id="bMultiOk">Volver al menú</button>
+</div></div>
+<div class="modal" id="reini"><div class="card">
+  <h1 class="disp">¿Reiniciar la historia?</h1>
+  <p id="reiTxt"></p>
+  <button class="go" id="bReiNo">No, seguir jugando</button>
+  <button class="go" id="bReiSi" style="background:#7a2e1e;color:#fff">Sí, empezar de cero</button>
 </div></div>
 <div class="modal" id="fact"><div class="card" id="factc"></div></div>
 
@@ -1102,6 +1111,11 @@ function infoMapa() {
 }
 $('mapsvg').addEventListener('click', (e) => { const g2 = e.target.closest('.pin'); if (!g2) return; mapaSel = g2.dataset.id; snd('pick'); drawMapa(); });
 $('bMenu').onclick = () => { $('mapa').classList.remove('on'); $('intro').classList.add('on'); if (G.flags.started) $('bCont').style.display = 'block'; };
+// botones de la partida: volver al menú (guarda) y reiniciar la campaña actual (pregunta antes)
+$('bAlMenu').onclick = () => { save(); snd('pick'); $('bCont').querySelector('small').textContent = 'Seguí tu partida: ' + CNOM[CID]; $('bMenu').onclick(); };
+$('bReini').onclick = () => { snd('pick'); $('reiTxt').textContent = `Vas a perder todo lo que construiste en ${CNOM[CID]} y volvés a ${M[0].y}. Las otras historias no se tocan.`; $('reini').classList.add('on'); };
+$('bReiNo').onclick = () => $('reini').classList.remove('on');
+$('bReiSi').onclick = () => { $('reini').classList.remove('on'); jugar(CID, true); save(); toast('La historia empieza de nuevo'); };
 $('bVolver').onclick = () => { $('mapa').classList.remove('on'); renderMission(); snd('pick'); };
 function abrirMapa() { $('bVolver').style.display = G.flags.started ? '' : 'none'; $('mapa').classList.add('on'); drawMapa(); }
 
@@ -1176,7 +1190,7 @@ function loop(now) {
   const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
   // the first seconds of play measure the speed; a slow computer goes to liviano by itself (unless the player chose)
   if (!perfDone && G.flags.started && liteSet === null && raw < 0.5) { perfN++; perfT += raw; if (perfT > 4) { perfDone = true; if (perfN / perfT < 35) setLite(true, true); } }
-  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!elFact.classList.contains('on')) { step(dt); murmullos(dt); } }
+  if (G.flags.started || G.flags.landed !== undefined || G.B.length) { if (!elFact.classList.contains('on') && !$('reini').classList.contains('on')) { step(dt); murmullos(dt); } }
   for (let i = floats.length - 1; i >= 0; i--) { floats[i].t += dt / 1.2; if (floats[i].t >= 1) floats.splice(i, 1); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   draw(); uiT += dt; if (uiT > 0.25) { uiT = 0; hudTick(); drawMini(); if (!$('fact').classList.contains('on')) renderMissionIfChanged(); }
